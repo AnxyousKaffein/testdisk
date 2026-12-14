@@ -6706,7 +6706,7 @@ fn exact_chain(
                 // fichero). Cierre dinamico: exact_completion calcula
                 // declared_size sobre el buffer ensamblado. Solo con
                 // cabecera plausible de esos dos formatos.
-                if buf0.starts_with(b"v/1\x01") || buf0.starts_with(b"#?RADIANCE") || buf0.starts_with(b"qoif") || buf0.starts_with(b"gimp xcf ") || buf0.starts_with(b"\x06\x0e\x2b\x34") || buf0.starts_with(b"SIMPLE  =") || (buf0.len() >= 2 && buf0[0] == 0x01 && buf0[1] == 0xDA) || (buf0.len() >= 128 && buf0[0] == 0x0A) || buf0.starts_with(b"OggS") || buf0.starts_with(b"\x1f\x07\x00") || buf0.starts_with(b".RMF") || buf0.starts_with(b"FWS") || buf0.starts_with(b"CWS") || buf0.starts_with(b"ZWS") {
+                if buf0.starts_with(b"v/1\x01") || buf0.starts_with(b"#?RADIANCE") || buf0.starts_with(b"qoif") || buf0.starts_with(b"gimp xcf ") || buf0.starts_with(b"\x06\x0e\x2b\x34") || buf0.starts_with(b"SIMPLE  =") || (buf0.len() >= 2 && buf0[0] == 0x01 && buf0[1] == 0xDA) || (buf0.len() >= 128 && buf0[0] == 0x0A) || buf0.starts_with(b"OggS") || buf0.starts_with(b"\x1f\x07\x00") || buf0.starts_with(b".RMF") || buf0.starts_with(b"FWS") || buf0.starts_with(b"CWS") || buf0.starts_with(b"ZWS") || buf0.starts_with(b"\xff\x0a") {
                     0
                 } else {
                     return None;

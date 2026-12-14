@@ -3731,3 +3731,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   sintetico (~50s -> ~43s, sigue no-exacto) y real11
   sigue ~66s; el coste es la biseccion por buffer
   distinto, no esa pasada. Banco verde.
+- FF0A en cierre dinamico de exact_chain (perdido en el
+  revert de a7bb92ae recuperado quirurgicamente): el JXL
+  puro fragmentado sintetico pasa de ~50s no-exacto a
+  0,60s exacto (18771B) y real11 de ~50s a 2,47s medidos.
+  Aislamiento recount 47/48 exactos (solo WDP 226/262 por
+  construccion). Banco verde.
