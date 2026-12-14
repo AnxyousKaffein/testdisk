@@ -3539,3 +3539,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   huecos cortos): mismo q y misma regla de borde.
   Conteos identicos (290/939/234) y borde sintetico OK.
   Banco verde.
+- Construccion CSR del escaneo medida despreciable
+  (imagen 0B completa en ~1ms, incl. proceso): aplanarla
+  no merece el riesgo. Sin cambio. Banco verde.
