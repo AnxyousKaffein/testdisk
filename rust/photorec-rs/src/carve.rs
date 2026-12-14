@@ -7428,6 +7428,13 @@ fn search_from(
                         }
                     }
                     (v, v < buf.len())
+                } else if fam == Fam::Declared && (buf.starts_with(b"8BPS") || (buf.len() >= 128 && buf[0] == 0x0A)) {
+                    // PSD/PCX: payload opaco; su total declarado solo
+                    // sale con el buffer completo (medido PSD aislado:
+                    // declared_size=0 en todo Fase 1 y la sonda generica
+                    // lo cortaba a 106496B). En curso = pegado valido;
+                    // el total exacto se calcula al cerrar el ensamblado.
+                    (prev_len, true)
                 } else if fam == Fam::Declared && buf.starts_with(b"gimp xcf ") {
                     // XCF: payload opaco (tiles RLE); sin sonda barata la
                     // generica rompe en cada pegado (sin total aun).

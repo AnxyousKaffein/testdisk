@@ -3230,3 +3230,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   cortaba el Cluster unico (WebM 32768->29308B, VP9
   225280->224262B aislados, medido con traza Fase 1).
   Aislados y fragmentados exactos. Banco verde.
+- Sonda opaca PSD/PCX en Fase 1 (prev_len,true como MXF/QOI/
+  XCF): su total declarado solo sale con el buffer completo
+  (PSD: declared_size=0 medido en todo Fase 1 aislado) y la
+  sonda generica lo cortaba a 106496B. Aislados exactos:
+  PSD 2764920B, PCX 672810B. XCF negro sigue truncado
+  aislado (31078/36322): queda como hallazgo separado.
