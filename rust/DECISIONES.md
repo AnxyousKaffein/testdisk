@@ -3567,3 +3567,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   distintas (prefijo solo en rama todo-ceros vs trial
   completo); sin duplicado exacto fusionable. Banco verde
   sin cambio de codigo.
+- Sonda de avance TS en Fase 1: señal incremental barata
+  (sync en el ultimo paquete completo, avance=full) sin
+  recorrer todos los paquetes por pegado; cola cero de
+  posible cierre sigue pagando el recorrido completo una
+  vez. PS intacto. real3/real9 exactos. Banco verde.

@@ -7563,6 +7563,26 @@ fn search_from(
                 } else if fam == Fam::Asf {
                     let (v, nm) = asf_status(&buf);
                     (v, nm || v == valid_to_of(&buf[..prev_len], fam))
+                } else if fam == Fam::Mpeg && is_mpeg_ts(&buf) {
+                    // TS: señal incremental barata (como en
+                    // validate_new_family): el ultimo paquete
+                    // completo con sync + cola no-cero en curso da
+                    // avance = fin de ese paquete sin recorrer todos
+                    // los paquetes por pegado. La continuidad CC y
+                    // el cierre (cola cero) se confirman al cerrar.
+                    let full = buf.len() / 188 * 188;
+                    if full >= 188 && buf[full - 188] == 0x47 {
+                        let tail_zero = full < buf.len() && buf[full..].iter().all(|b| *b == 0);
+                        if !tail_zero {
+                            (full, true)
+                        } else {
+                            let (v, nm) = mpeg_status(&buf);
+                            (v, nm || v == valid_to_of(&buf[..prev_len], fam))
+                        }
+                    } else {
+                        let (v, nm) = mpeg_status(&buf);
+                        (v, nm || v == valid_to_of(&buf[..prev_len], fam))
+                    }
                 } else if fam == Fam::Mpeg {
                     // PES/TS en curso cruzando el corte: sin avance
                     // del ultimo fin bueno pero sin basura. Tratar
