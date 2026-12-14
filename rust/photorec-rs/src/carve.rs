@@ -295,6 +295,13 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
                 while q < b {
                     let idx = csr_flat[q];
                     let sig = &sigs_ref[idx];
+                    // Filtro por tercer byte antes de comparar la
+                    // firma completa: mismas garantías, menos
+                    // comparaciones en buckets grandes (p.ej. 00 00).
+                    if sig.bytes.len() >= 3 && (p + 2 >= slice.len() || slice[p + 2] != sig.bytes[2]) {
+                        q += 1;
+                        continue;
+                    }
                     if p + sig.bytes.len() <= slice.len()
                         && &slice[p..p + sig.bytes.len()] == sig.bytes.as_slice()
                     {

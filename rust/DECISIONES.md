@@ -3542,3 +3542,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - Construccion CSR del escaneo medida despreciable
   (imagen 0B completa en ~1ms, incl. proceso): aplanarla
   no merece el riesgo. Sin cambio. Banco verde.
+- Escaneo: filtro por tercer byte antes de comparar la
+  firma completa en buckets del par (b0,b1). Misma
+  igualdad; conteos identicos en corpus/vacio/denso y
+  borde sintetico; vacio 256MB ~1,45s -> ~1,22s medido
+  contra el binario anterior. Banco verde.
