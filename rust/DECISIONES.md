@@ -3559,3 +3559,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   ventanas distintas (prefijo en la guarda todo-ceros,
   trial completo en coherencia NAL) y ramas excluyentes;
   sin duplicado exacto fusionable. Banco verde sin cambio.
+- Perfil tras los scorers: scan ~160-200ms dominante y
+  MPEG-PS repartido sin hot spot unico nuevo; los dos
+  mpeg_status de scoring son ventanas distintas
+  (trial vs prefijo). Sin cambio de codigo. Banco verde.
