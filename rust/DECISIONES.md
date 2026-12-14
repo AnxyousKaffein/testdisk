@@ -3396,3 +3396,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   veces); cierre = consumo total o cola cero sin
   needs_more, identico a mpeg_end para PS. real3/real9
   exactos. Banco verde.
+- Sonda de avance MPEG en Fase 1: no es duplicado exacto
+  reutilizable sin cambiar validate_prefix (devuelve
+  (ok,closed), no (v,nm)); tiempos en varianza alta entre
+  pasadas. Sin equivalencia medida no se toca. Banco verde.
