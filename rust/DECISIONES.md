@@ -3159,3 +3159,10 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   distinto en vez de una por firma (~500). Imagen vacia 256MB:
   6,5s -> 2,3-2,7s. Mismos hits (agrupacion exacta por ancla).
   real2 ~1,8s, real9 ~1,0s. Banco completo verde.
+- JXL puro (revision bitstream): la cabecera JXL es LSB
+  bitstream sin longitud total del codestream en claro
+  (metadatos de imagen con xsize/ysize en codestream_header.h);
+  el fin solo sale decodificando el frame ANS completo.
+  Sin decoder en Rust no hay cierre determinista barato:
+  se mantiene Generic (0 falsos exactos en real11, verificado
+  ejecutando el carver sobre el .jxl aislado: 0 recuperados).
