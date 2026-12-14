@@ -3636,3 +3636,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - score_asf_candidate: el segundo asf_status es sobre el
   prefijo y solo sin avance tras el corte; su fin bueno no
   se deduce del primero (trial). Banco verde sin cambio.
+- SWF ZWS: total por 17+compressedLen (header_check_swfz
+  de file_swf.c), verificado exacto aislado; CWS mantiene
+  FileLength descomprimido como cota (fragmentado sigue
+  limitado a ese tamano: quitarlo pegaba 16MB, medido y
+  revertido). Banco verde.

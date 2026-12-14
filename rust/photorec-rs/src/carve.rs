@@ -968,8 +968,22 @@ fn declared_size(buf: &[u8]) -> usize {
             return total;
         }
     }
-    // SWF: FWS/CWS/ZWS + version + FileLength u32le (total descomprimido).
-    if buf.len() >= 8 && (&buf[0..3] == b"FWS" || &buf[0..3] == b"CWS" || &buf[0..3] == b"ZWS") {
+    // SWF: FWS/CWS + version + FileLength u32le (total descomprimido;
+    // en CWS no es el total del fichero comprimido, pero sin el el
+    // ensamblado no acota: se mantiene hasta cierre por inflado).
+    // ZWS: total = 17 + compressedLen (header_check_swfz en
+    // file_swf.c: 4+4+4+5, compressedLen incluye el end marker LZMA).
+    if buf.len() >= 17 && &buf[0..3] == b"ZWS" {
+        let script_len = u32::from_le_bytes([buf[4], buf[5], buf[6], buf[7]]) as usize;
+        let comp_len = u32::from_le_bytes([buf[8], buf[9], buf[10], buf[11]]) as usize;
+        if script_len >= 8 && comp_len >= 6 {
+            let total = 17usize.saturating_add(comp_len);
+            if total > 17 && total <= (1usize << 31) {
+                return total;
+            }
+        }
+    }
+    if buf.len() >= 8 && (&buf[0..3] == b"FWS" || &buf[0..3] == b"CWS") {
         let n = u32::from_le_bytes([buf[4], buf[5], buf[6], buf[7]]) as usize;
         if n >= 8 && n <= (1 << 31) {
             return n;
