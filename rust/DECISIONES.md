@@ -3752,3 +3752,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   busqueda (sin senal de frontera en payload opaco),
   XCF/MXF/PSD cortados. Banco 2-3 frags sigue verde;
   el severo queda como limite conocido, sin regresion.
+- Limite severo acotado: con 3 fragmentos (tambien
+  desordenados) XCF/DV cierran exactos (medido); los
+  fallos aparecen a 7 fragmentos desordenados, donde la
+  senal de frontera en payload opaco no ordena. Sin
+  regresion en el banco. Banco verde.
