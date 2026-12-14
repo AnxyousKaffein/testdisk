@@ -3303,3 +3303,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   en el borde: 0 firmas). El reanudar max_len-1 no bastaba
   (las firmas con offset>0 anclan antes del inicio). Se
   mantiene el barrido por pares sin salto. Banco verde.
+- Escaneo vacio: el coste escala con workers (256MB:
+  1 hilo ~23s, defecto ~1,9s), es decir trabajo por
+  posicion paralelizado, no un unico bucket patologico.
+  Sin salto seguro demostrado (ver ADR anterior) no se
+  toca el barrido por pares. Banco verde.
