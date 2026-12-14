@@ -3696,3 +3696,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   en fragmentado dejaba de cerrar exacto (real11 no-exacto
   medido). Se mantiene render_frame por paso de biseccion
   (exacto, coste documentado). Banco verde.
+- JXL puro acotado a cierre: declared_size opaco (0) en
+  busqueda + sonda opaca FF0A en Fase 1; el total exacto
+  por decodificacion solo en exact_completion y recorte
+  final. Aislado/fragmentado/real11 exactos y rapidos
+  (frag sintetico 101s -> 0,33s, real11 ~127s -> ~1,7s
+  medidos). Banco verde.

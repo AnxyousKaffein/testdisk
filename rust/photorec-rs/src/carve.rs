@@ -953,14 +953,12 @@ fn jxl_raw_total_size(buf: &[u8]) -> Option<usize> {
 /// Tamano total declarado en cabecera para BMP/WebP/AVI (0 si no aplica).
 /// BMP: u32le en offset 2. WebP/AVI (RIFF): u32le en offset 4 + 8.
 fn declared_size(buf: &[u8]) -> usize {
-    // JXL puro (FF0A): sin longitud en claro; el fin exacto sale
-    // decodificando (jxl-oxide, acotado). Solo con ese prefijo.
-    // (En exact_completion no basta: la busqueda general recorta
-    // antes de cerrar, medido prefijo 16384B en vez de exacto.)
+    // JXL puro (FF0A): sin total en claro en esta ruta caliente
+    // (decodificar por candidato llevaba el fragmentado a ~100s,
+    // medido). Opaco en busqueda como MXF/QOI; el total exacto por
+    // decodificacion acotada se calcula solo al cerrar el
+    // ensamblado (exact_completion y recorte final en recover_one).
     if buf.len() >= 12 && buf.starts_with(b"\xff\x0a") {
-        if let Some(total) = jxl_raw_total_size(buf) {
-            return total;
-        }
         return 0;
     }
     if buf.len() >= 6 && buf.starts_with(b"BM") {
@@ -2367,6 +2365,14 @@ fn pnm_total_size(buf: &[u8]) -> Option<usize> {
 fn structural_end(buf: &[u8], fam: Fam) -> usize {
     match fam {
         Fam::Declared => {
+            // JXL puro: total exacto una vez por resumen final
+            // (declared_size caliente devuelve 0; ver alli).
+            if buf.len() >= 12 && buf.starts_with(b"\xff\x0a") {
+                if let Some(d) = jxl_raw_total_size(buf) {
+                    if d <= buf.len() { return d; }
+                }
+                return buf.len();
+            }
             let d = declared_size(buf);
             if d > 0 && d <= buf.len() { d } else { buf.len() }
         }
@@ -6336,6 +6342,12 @@ fn exact_completion(buf: &[u8], fam: Fam, target: usize) -> Option<usize> {
     }
     match fam {
         Fam::Declared => {
+            // JXL puro: cierre exacto por decodificacion acotada una
+            // sola vez por ensamblado candidato (fuera de la ruta
+            // caliente de declared_size).
+            if buf.len() >= 12 && buf.starts_with(b"\xff\x0a") {
+                return jxl_raw_total_size(buf);
+            }
             // Solo llega aqui con target==0 (EXR/HDR dinamico): el
             // fin es declared_size(buf) si el buffer ya lo contiene
             // entero (ultimo chunk EXR / ultima scanline HDR).
@@ -6645,7 +6657,7 @@ fn exact_chain(
                 // fichero). Cierre dinamico: exact_completion calcula
                 // declared_size sobre el buffer ensamblado. Solo con
                 // cabecera plausible de esos dos formatos.
-                if buf0.starts_with(b"v/1\x01") || buf0.starts_with(b"#?RADIANCE") || buf0.starts_with(b"qoif") || buf0.starts_with(b"gimp xcf ") || buf0.starts_with(b"\x06\x0e\x2b\x34") || buf0.starts_with(b"SIMPLE  =") || (buf0.len() >= 2 && buf0[0] == 0x01 && buf0[1] == 0xDA) || (buf0.len() >= 128 && buf0[0] == 0x0A) || buf0.starts_with(b"OggS") || buf0.starts_with(b"\x1f\x07\x00") || buf0.starts_with(b".RMF") || buf0.starts_with(b"FWS") || buf0.starts_with(b"CWS") || buf0.starts_with(b"ZWS") {
+                if buf0.starts_with(b"v/1\x01") || buf0.starts_with(b"#?RADIANCE") || buf0.starts_with(b"qoif") || buf0.starts_with(b"gimp xcf ") || buf0.starts_with(b"\x06\x0e\x2b\x34") || buf0.starts_with(b"SIMPLE  =") || (buf0.len() >= 2 && buf0[0] == 0x01 && buf0[1] == 0xDA) || (buf0.len() >= 128 && buf0[0] == 0x0A) || buf0.starts_with(b"OggS") || buf0.starts_with(b"\x1f\x07\x00") || buf0.starts_with(b".RMF") || buf0.starts_with(b"FWS") || buf0.starts_with(b"CWS") || buf0.starts_with(b"ZWS") || buf0.starts_with(b"\xff\x0a") {
                     0
                 } else {
                     return None;
@@ -7055,8 +7067,17 @@ fn recover_one(
                 Fam::Jpeg => jpeg_eoi_end(&buf).unwrap_or(buf.len()),
                 Fam::Png => png_end(&buf).unwrap_or(buf.len()),
                 Fam::Declared => {
-                    let d = declared_size(&buf);
-                    if d > 0 && d <= buf.len() { d } else { buf.len() }
+                    // JXL puro: total exacto solo al recortar el
+                    // ensamblado final (una biseccion por recuperacion).
+                    if buf.len() >= 12 && buf.starts_with(b"\xff\x0a") {
+                        match jxl_raw_total_size(&buf) {
+                            Some(d) if d <= buf.len() => d,
+                            _ => buf.len(),
+                        }
+                    } else {
+                        let d = declared_size(&buf);
+                        if d > 0 && d <= buf.len() { d } else { buf.len() }
+                    }
                 }
                 Fam::Gif => gif_end(&buf).unwrap_or(buf.len()),
                 Fam::Tiff => tiff_end(&buf).unwrap_or(buf.len()),
@@ -7737,8 +7758,11 @@ fn search_from(
                     // el primer pegado fisico correcto.
                     let (v, nm) = mpeg_status(&buf);
                     (v, nm || v == before_v)
-                } else if fam == Fam::Declared && buf.starts_with(b"\x06\x0e\x2b\x34") {
-                    // MXF: igual que QOI, sin recorrer KLVs en Fase 1.
+                } else if fam == Fam::Declared && (buf.starts_with(b"\x06\x0e\x2b\x34") || buf.starts_with(b"\xff\x0a")) {
+                    // MXF/JXL puro: igual que QOI, sin recorrer en
+                    // Fase 1 (el total JXL por decodificacion solo
+                    // al cerrar; sin esta sonda el generico rompia
+                    // el aislado a 16384B, medido).
                     (prev_len, true)
                 } else if fam == Fam::Declared && buf.starts_with(b"\x1f\x07\x00") {
                     // DV: sin recorrer frames en Fase 1 (syncs O(n) por pegado).
