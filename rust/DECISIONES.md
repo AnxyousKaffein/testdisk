@@ -3343,3 +3343,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   pasadas repetidas (varianza del sistema domina: corpus
   0,8-1,5s, vacio 2,5-2,9s en ambas variantes). Se mantiene
   el barrido CSR por posicion. Banco verde.
+- ranked_candidates: la evaluacion a dos clusters ya corta
+  en s1==0 y en s1==MAX; la copia del prefijo en
+  score_candidate_b es estructural salvo TIFF (ya sin copia).
+  Sin equivalencia nueva medida no se toca el ranking.
+  Banco verde.
