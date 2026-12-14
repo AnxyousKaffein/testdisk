@@ -3495,3 +3495,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   los clusters usados dentro de el (partition_point sobre
   used ordenado una vez), en vez de contains por cluster.
   Misma salida; real8/real2 exactos. Banco verde.
+- Guardas de hueco cero en Fase 1 (FLV/TIFF/MPEG/ASF):
+  solo se evaluan con el siguiente cluster todo-ceros y
+  necesitan (valid_to,needs_more), contrato distinto al
+  (ok,closed) de validate_prefix previo. Sin equivalencia
+  no se reutilizan. Banco verde.
