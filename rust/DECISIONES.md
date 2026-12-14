@@ -3580,3 +3580,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   distintos y validate_prefix no devuelve el valid_to
   numerico que compara; sin cambiar su contrato no hay
   reutilizacion exacta. Banco verde sin cambio.
+- Fase 2 (ruta de ruptura): chain_done2 reutiliza
+  chain_complete ya calculado sobre el mismo nbuf/brk, en
+  vez de recalcular mp4_chain_status+mp4_chain_end
+  identicos. Mismas condiciones; real1/real2 exactos.
+  Banco verde.

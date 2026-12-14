@@ -8097,9 +8097,9 @@ fn search_from(
                 }
             }
             if fam == Fam::Mp4 && !closed0 {
-                let chain_done2 = mp4_chain_status(&nbuf, 0) == Mp4Chain::Complete
-                    && mp4_chain_end(&nbuf) > brk;
-                if !chain_done2 {
+                // Reutiliza chain_complete (mismo nbuf/brk, calculado
+                // arriba) en vez de recalcular status+end identicos.
+                if !chain_complete {
                     if let Some((ms, _me)) = mp4_open_mdat(&nbuf, brk) {
                         if nal_coherent_end(&nbuf, ms) < nbuf.len() {
                             continue;
