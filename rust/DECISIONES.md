@@ -3170,3 +3170,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   32 pegados (antes se evaluaba en cada iteracion de Fase 1
   por el cortocircuito tardio de la condicion compuesta).
   real2 estable ~1,6s, TIFF/DNG exactos, banco verde.
+- Perfil tras ADR-186: sin hot spot unico nuevo estable
+  (TIFF ~550ms en real2 por busqueda con backtracking, resto
+  repartido); no se toca la copia de prefijo del ranking por
+  riesgo de cambiar el orden de candidatos. Banco verde.
