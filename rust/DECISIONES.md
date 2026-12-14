@@ -3289,3 +3289,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   (misma semantica que recalcular) en vez de recorrer la
   imagen entera por ranking/recompute. real2 ~1,4s->~0,7s,
   real8/real9 ~0,7s. Banco completo verde.
+- Perfil tras runs cacheados: TIFF Fase A 523ms->95ms en
+  real2; el resto queda repartido (scan por pares + varias
+  familias) sin hot spot unico nuevo. Ratios en esta pasada.
