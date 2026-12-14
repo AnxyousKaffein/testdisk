@@ -3462,3 +3462,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - Poda ASF en un solo asf_status (antes asf_end +
   asf_status); cierre = !nm con v en rango y v>hdr, como
   asf_end. real4/real2 exactos. Banco verde.
+- Poda EBML: ebml_end es O(1) de cabecera y ebml_status
+  solo corre si no cierra; no hay doble recorrido completo
+  que fusionar alli. Banco verde.
