@@ -3515,3 +3515,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   la ventana es el candidato (2 clusters), no un segundo
   recorrido completo del prefijo por candidato. Sin cambio.
   Banco verde.
+- Score TIFF (copia y split): barato-primero ya evita el
+  recorrido completo salvo posible cierre con IFD completo;
+  la rama en uso en ranking es la split sin copia. Sin
+  duplicado exacto nuevo. Banco verde.
