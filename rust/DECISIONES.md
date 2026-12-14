@@ -3405,3 +3405,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   cierre = !nm con v en rango y v>hdr, identico a asf_end,
   y (v>0||nm) en curso incl. cabecera incompleta (v=0,nm).
   real4/real2 exactos. Banco verde.
+- FLV en validate_new_family: un solo flv_status por
+  pegado (flv_end es ese mismo fin si >9); mismo
+  (ok,closed) que el par anterior. real2/FLV exacto.
+  Banco verde.

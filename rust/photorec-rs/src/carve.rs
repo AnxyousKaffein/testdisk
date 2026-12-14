@@ -6953,9 +6953,18 @@ fn validate_new_family(buf: &[u8], fam: Fam) -> (bool, bool) {
                 (v > 0, false)
             }
         },
-        Fam::Flv => match flv_end(buf) {
-            Some(e) => (true, e >= buf.len()),
-            None => (false, false),
+        Fam::Flv => {
+            // Un solo recorrido FLV por pegado: flv_status da
+            // (ultimo fin bueno, necesita_mas) y flv_end es ese mismo
+            // fin si >9. Equivalente exacto al par anterior:
+            // Some(e)->(true, e>=len); None->(false,false), donde
+            // None ocurre solo sin header FLV valido o sin tag.
+            let (v, _nm) = flv_status(buf);
+            if v > 9 {
+                (true, v >= buf.len())
+            } else {
+                (false, false)
+            }
         },
         Fam::Asf => {
             // Un solo asf_status por pegado (antes asf_end +
