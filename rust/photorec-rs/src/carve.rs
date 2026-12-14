@@ -198,23 +198,35 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
         let sigs_ref: &'static [Sig] = unsafe { std::mem::transmute(&sigs[..]) };
         handles.push(std::thread::spawn(move || {
             let mut hits = Vec::new();
+            // Agrupar por primer byte: una sola pasada memchr por byte
+            // distinto en vez de una por firma (~500 firmas -> ~decenas
+            // de pasadas; medido en imagen vacia de 256MB: 6,5s solo de
+            // escaneo repitiendo memchr por firma).
+            // Ancla: primer byte DE LA FIRMA. La firma vive en
+            // `sig.offset` dentro del archivo, asi que el inicio del
+            // archivo es `pos - offset`.
+            let mut by_first: Vec<Vec<usize>> = vec![Vec::new(); 256];
             for (idx, sig) in sigs_ref.iter().enumerate() {
-                // Ancla: primer byte DE LA FIRMA. La firma vive en
-                // `sig.offset` dentro del archivo, asi que el inicio del
-                // archivo es `pos - offset`. (Bug anterior: se comparaba
-                // en pos+offset, desplazando la busqueda y perdiendo
-                // todas las firmas con offset>0, p.ej. MP4.)
-                let first = sig.bytes[0];
+                by_first[sig.bytes[0] as usize].push(idx);
+            }
+            for (first_b, idxs) in by_first.iter().enumerate() {
+                if idxs.is_empty() {
+                    continue;
+                }
+                let first = first_b as u8;
                 let mut from = 0usize;
                 while let Some(pos) = memchr::memchr(first, &slice[from..]) {
                     let p = from + pos;
-                    if p + sig.bytes.len() <= slice.len()
-                        && &slice[p..p + sig.bytes.len()] == sig.bytes.as_slice()
-                    {
-                        let abs = base + p as u64;
-                        let file_start = abs.saturating_sub(sig.offset as u64);
-                        if abs >= lo as u64 {
-                            hits.push(Hit { file_start, sig_idx: idx });
+                    for &idx in idxs {
+                        let sig = &sigs_ref[idx];
+                        if p + sig.bytes.len() <= slice.len()
+                            && &slice[p..p + sig.bytes.len()] == sig.bytes.as_slice()
+                        {
+                            let abs = base + p as u64;
+                            let file_start = abs.saturating_sub(sig.offset as u64);
+                            if abs >= lo as u64 {
+                                hits.push(Hit { file_start, sig_idx: idx });
+                            }
                         }
                     }
                     from = p + 1;

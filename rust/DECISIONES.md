@@ -3155,3 +3155,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   antes de pagar tiff_end por candidato (valid_to_of pagaba
   el recorrido completo). real2 estable ~1,9s, TIFF/DNG
   exactos, banco completo verde.
+- Escaneo agrupado por primer byte: una pasada memchr por byte
+  distinto en vez de una por firma (~500). Imagen vacia 256MB:
+  6,5s -> 2,3-2,7s. Mismos hits (agrupacion exacta por ancla).
+  real2 ~1,8s, real9 ~1,0s. Banco completo verde.
