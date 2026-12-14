@@ -6276,18 +6276,62 @@ fn exact_completion(buf: &[u8], fam: Fam, target: usize) -> Option<usize> {
             if let Some(t) = mp4_trim_zero_pad(buf) {
                 return Some(t);
             }
-            if mp4_chain_status(buf, 0) != Mp4Chain::Complete {
+            // Sin relleno cero tras la cadena: una sola pasada de
+            // atomos deriva a la vez la completitud de la cadena
+            // (como mp4_chain_status) y el fin del ultimo atomo
+            // completo (como mp4_last_complete_end), en vez de
+            // recorrer la cadena dos veces mas. Semantica exacta:
+            // cadena Complete solo si termina en frontera de atomo
+            // o con <8B finales tras >=1 atomo conocido completo;
+            // el fin exige ademas resto todo-cero tras el ultimo
+            // atomo completo (basura tras moov-front no es cierre,
+            // medido en real2).
+            let mut i = 0usize;
+            let mut completed = 0usize;
+            let mut last_known = false;
+            let mut last_complete = 0usize;
+            let complete = loop {
+                if i + 8 > buf.len() {
+                    break completed > 0 && last_known;
+                }
+                let size32 = u32::from_be_bytes([buf[i], buf[i + 1], buf[i + 2], buf[i + 3]]);
+                let atype = &buf[i + 4..i + 8];
+                if !atype.iter().all(|c| c.is_ascii_graphic() || *c == b' ') {
+                    break completed > 0 && last_known;
+                }
+                let size = if size32 == 1 {
+                    if i + 16 > buf.len() {
+                        break false;
+                    }
+                    u64::from_be_bytes([
+                        buf[i + 8], buf[i + 9], buf[i + 10], buf[i + 11],
+                        buf[i + 12], buf[i + 13], buf[i + 14], buf[i + 15],
+                    ]) as usize
+                } else if size32 == 0 {
+                    break false;
+                } else {
+                    size32 as usize
+                };
+                if size < 8 {
+                    break completed > 0 && last_known;
+                }
+                if i + size > buf.len() {
+                    break false;
+                }
+                if KNOWN_ATOMS.iter().any(|k| *k == atype) {
+                    last_known = true;
+                }
+                i += size;
+                completed += 1;
+                last_complete = i;
+                if i >= buf.len() {
+                    break true;
+                }
+            };
+            if !complete {
                 return None;
             }
-            // Fin de la cadena = fin del ultimo atomo COMPLETO con
-            // tipo imprimible. `mp4_total_size` devuelve buf.len()
-            // ante un pseudo-atomo gigante tras el fin real (basura
-            // pegada tras un mdat ya cerrado): eso NO es cierre
-            // (medido en real2: basura tras moov-front aceptada).
-            // Se exige ademas que todo lo que sigue al ultimo atomo
-            // completo sea cero (o nada): si hay datos no-cero, la
-            // ensambladura aun no ha terminado su cadena.
-            let t = mp4_last_complete_end(buf);
+            let t = last_complete;
             if t == 0 || t > buf.len() {
                 return None;
             }

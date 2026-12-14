@@ -3471,3 +3471,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - exact_completion EBML: una sola lectura de cabecera
   EBML/Segment (antes ebml_end + fallback identico). Mismo
   fin logico; real1/real2 exactos. Banco verde.
+- exact_completion MP4 sin trim cero: una pasada de atomos
+  deriva completitud (como mp4_chain_status) y ultimo fin
+  completo (como mp4_last_complete_end) a la vez, en vez de
+  dos recorridos mas. Mismo cierre (resto todo-cero);
+  real1/real2 exactos. Banco verde.
