@@ -3585,3 +3585,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   vez de recalcular mp4_chain_status+mp4_chain_end
   identicos. Mismas condiciones; real1/real2 exactos.
   Banco verde.
+- Fase 2 (primera ruta): un solo mp4_chain_status por
+  candidato; chain_closed se deriva de el en vez de
+  recalcularlo identico. Mismas guardas (end>cut0 solo
+  donde se usa); real1/real2 exactos. Banco verde.

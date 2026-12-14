@@ -7957,9 +7957,16 @@ fn search_from(
                 // MP4 dentro de mdat: la cadena NAL pegada debe ser
                 // coherente hasta el final del candidato (ceros/datos
                 // ajenos rompen la cadena aunque el atomo siga abierto).
+                // Un solo mp4_chain_status por candidato: chain_closed
+                // se deriva de el en vez de recalcularlo identico.
+                let mp4_chain = if fam == Fam::Mp4 {
+                    mp4_chain_status(&nbuf, 0)
+                } else {
+                    Mp4Chain::Invalid
+                };
                 if fam == Fam::Mp4 && !closed0 {
                     let cut0 = nbuf.len() - (end - base);
-                    let chain_done = mp4_chain_status(&nbuf, 0) == Mp4Chain::Complete
+                    let chain_done = mp4_chain == Mp4Chain::Complete
                         && mp4_chain_end(&nbuf) > cut0;
                     if !chain_done {
                         if let Some((ms, _me)) = mp4_open_mdat(&nbuf, cut0) {
@@ -7970,7 +7977,7 @@ fn search_from(
                     }
                 }
                 let chain_closed = fam == Fam::Mp4
-                    && mp4_chain_status(&nbuf, 0) == Mp4Chain::Complete;
+                    && mp4_chain == Mp4Chain::Complete;
                 if !closed0 && !chain_closed {
                     let nxt_end = (end + cluster).min(data.len());
                     // Si el cluster fisico siguiente es todo ceros, la
