@@ -3312,3 +3312,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   neutro en vacio (256MB ~1,55s en ambas) y en corpus;
   iter().any ya iba vectorizado. Sin ganancia medida no se
   queda codigo. Banco verde.
+- declared_size en la guarda Declared de Fase 1: no se
+  cachea entre pegados (el buffer crece y el total puede
+  aparecer; cachearlo seria incorrecto) y las pasadas
+  medidas no muestran un hot spot unico nuevo tras runs/
+  escaneo/TIFF. Sin cambio de codigo. Banco verde.
