@@ -3093,3 +3093,15 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   harnesses y DECISIONES.md), excluyendo target/ y artefactos
   .a/.rlib/.so/core (regenerables). El repo pasa de untracked
   a historial.
+
+## ADR-185: velocidad TIFF (validacion sin re-recorrer strips)
+- Perfil real2: TIFF dominaba la busqueda general (549ms de
+  ~1s en Fase A) por llamar tiff_end O(buf) en cada pegado.
+  Con IFD completo en buffer ya no hay senal nueva por pegado:
+  validate TIFF usa cabecera+valid_to (fin de IFD) y deja el
+  recorrido de strips para el cierre. real2: 2,9s -> 1,8s
+  con TIFF exacto; banco completo sin regresion.
+- Benchmark 48MiB tras ADR-183+185: ratios RS/SYS ~15-42x
+  segun corpus (ver ADR-183); el escaneo puro es 0,6-0,75s en
+  ambos mundos: el resto es defrag exacta, trabajo que el
+  sistema no hace (sus 0,06s no recuperan fragmentados).

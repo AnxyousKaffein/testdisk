@@ -6495,7 +6495,18 @@ fn validate_new_family(buf: &[u8], fam: Fam) -> (bool, bool) {
         },
         Fam::Tiff => match tiff_end(buf) {
             Some(e) => (true, e >= buf.len()),
-            None => (buf.len() >= 8 && (buf.starts_with(b"II") || buf.starts_with(b"MM")), false),
+            None => {
+                // Sin fin aun: con IFD completo en buffer no hay
+                // senal nueva por pegado (los strips no cambian);
+                // validar solo cabecera evita O(buf) por cluster
+                // (medido en real2: TIFF 549ms en busqueda general).
+                if buf.len() >= 8 && (buf.starts_with(b"II") || buf.starts_with(b"MM")) {
+                    let v = valid_to_of(buf, Fam::Tiff);
+                    (true, v >= buf.len() && v > 8)
+                } else {
+                    (false, false)
+                }
+            }
         },
         Fam::Ebml => match ebml_end(buf) {
             Some(_) => (true, true),
