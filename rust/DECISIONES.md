@@ -3317,3 +3317,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   aparecer; cachearlo seria incorrecto) y las pasadas
   medidas no muestran un hot spot unico nuevo tras runs/
   escaneo/TIFF. Sin cambio de codigo. Banco verde.
+- Reuso de before_v en sonda Asf/Mpeg medido y revertido
+  por neutro: real3 tarda ~6,1s tanto con como sin el cambio
+  (coste MPEG real de esa imagen, no regresion de la edicion;
+  2/2 exacto en ambas). Sin ganancia medida no se queda.
+  Banco verde.
