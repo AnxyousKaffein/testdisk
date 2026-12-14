@@ -3132,3 +3132,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   Sin decoder ANS en Rust no hay cierre en el carver puro:
   sigue Generic (sin falso exacto). Enlazar libjxl romperia
   la conversion completa a Rust: no se anade la dependencia.
+- Perfil tras ADR-185 (real2/real9): scan ~0,65s domina el
+  total (~1,2-2,0s); Fase A sin cuello unico nuevo medido
+  (TIFF ya acotado). Sin cambio de logica en este paso:
+  banco completo verde, ratios 19-61x vs escaneo simple del
+  sistema (que no defragmenta ni valida en profundidad).
