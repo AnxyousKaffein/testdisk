@@ -3123,3 +3123,12 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   general por doble tiff_end por pegado en la sonda (nm +
   valid_to_of). Una sola pasada por pegado: tiempo estable
   ~1,9s en real2, TIFF/DNG exactos, banco completo verde.
+- JXL puro (oraculo por streaming, libjxl): alimentando de 1024B
+  en 1024B, FULL_IMAGE llega exactamente a los 18771B del
+  fichero de real11 (con basura final: resto 4096 tras FULL_IMAGE
+  en el mismo offset; truncado -1B y mitad: nunca FULL_IMAGE).
+  El fin determinista existe solo decodificando el frame;
+  ReleaseInput tras SUCCESS no lo expone sin FULL_IMAGE.
+  Sin decoder ANS en Rust no hay cierre en el carver puro:
+  sigue Generic (sin falso exacto). Enlazar libjxl romperia
+  la conversion completa a Rust: no se anade la dependencia.
