@@ -3654,3 +3654,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   carver sigue sin emitir JXL puro (0 falsos exactos) y el
   contenedor JXL exacto; enlazar libjxl romperia el Rust
   puro, sin decoder ANS en Rust no hay cierre in-carver.
+- BPG/WDP sin oraculo local (re-ejecutado): no hay bpgdec/
+  JxrDecApp ni libbpg/libjxr; ImageMagick delega a
+  binarios ausentes y ffmpeg rechaza ambas muestras. El
+  carver mantiene BPG exacto por tamano declarado (73B) y
+  WDP al fin declarado 226B, sin validez visual afirmada.
