@@ -3197,3 +3197,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   de dos tramos; misma semantica que copiar trial=buf+cand
   (copia O(buf) x2 clusters por candidato eliminada).
   real2 ~1,4-1,5s, real6 ~0,30s, TIFF/DNG exactos, banco verde.
+- Fin barato de IFD TIFF extraido a tiff_ifd_end_cheap (misma
+  senal que valid_to_of) y usado en la rama rapida de Fase 1.
+  La sonda post-pegado barata se descarto: perdia deteccion
+  temprana de cierre (real2 1,5s->2,7s medido) y se revierte
+  al tiff_end por pegado. Resultado final ~1,5s, banco verde.

@@ -6892,43 +6892,41 @@ fn validate_new_family(buf: &[u8], fam: Fam) -> (bool, bool) {
 
 /// Posicion valida alcanzada por el parseo estructural de una familia
 /// nueva (para sondas de avance en Fase 1).
+/// Fin barato del primer IFD TIFF (sin strips): fin del IFD si esta
+/// completo en buffer, 8 si hay cabecera pero el IFD aun no cabe, 0
+/// sin cabecera. Misma senal que usaba valid_to_of como fallback.
+fn tiff_ifd_end_cheap(buf: &[u8]) -> usize {
+    if buf.len() >= 8 && (buf.starts_with(b"II") || buf.starts_with(b"MM")) {
+        let le = buf.starts_with(b"II");
+        let u16v = |o: usize| -> Option<usize> {
+            let s = buf.get(o..o + 2)?;
+            Some(if le { u16::from_le_bytes([s[0], s[1]]) } else { u16::from_be_bytes([s[0], s[1]]) } as usize)
+        };
+        let u32v = |o: usize| -> Option<usize> {
+            let s = buf.get(o..o + 4)?;
+            Some(if le { u32::from_le_bytes([s[0], s[1], s[2], s[3]]) } else { u32::from_be_bytes([s[0], s[1], s[2], s[3]]) } as usize)
+        };
+        if u16v(2) == Some(42) {
+            if let (Some(ifd), Some(n)) = (u32v(4), u16v(2).and_then(|_| {
+                let ifd2 = u32v(4)?;
+                u16v(ifd2)
+            })) {
+                let end = ifd + 2 + n * 12 + 4;
+                if end <= buf.len() {
+                    return end;
+                }
+            }
+        }
+        8
+    } else {
+        0
+    }
+}
+
 fn valid_to_of(buf: &[u8], fam: Fam) -> usize {
     match fam {
         Fam::Gif => gif_valid_to(buf),
-        Fam::Tiff => tiff_end(buf).unwrap_or_else(|| {
-            // Sin strips alcanzables aun: como mucho, el fin del
-            // primer IFD si parsea. NUNCA buf.len(): con eso la
-            // sonda de avance de Fase1 ve "progreso" en cada cluster
-            // pegado (aun alienigena) y pega hasta el fin de la
-            // imagen revalidando O(buf) por cluster (medido en
-            // real2: TIFF no terminaba en 300 s). El fin real del
-            // IFD solo crece cuando el IFD esta completo en buffer.
-            if buf.len() >= 8 && (buf.starts_with(b"II") || buf.starts_with(b"MM")) {
-                let le = buf.starts_with(b"II");
-                let u16v = |o: usize| -> Option<usize> {
-                    let s = buf.get(o..o + 2)?;
-                    Some(if le { u16::from_le_bytes([s[0], s[1]]) } else { u16::from_be_bytes([s[0], s[1]]) } as usize)
-                };
-                let u32v = |o: usize| -> Option<usize> {
-                    let s = buf.get(o..o + 4)?;
-                    Some(if le { u32::from_le_bytes([s[0], s[1], s[2], s[3]]) } else { u32::from_be_bytes([s[0], s[1], s[2], s[3]]) } as usize)
-                };
-                if u16v(2) == Some(42) {
-                    if let (Some(ifd), Some(n)) = (u32v(4), u16v(2).and_then(|_| {
-                        let ifd2 = u32v(4)?;
-                        u16v(ifd2)
-                    })) {
-                        let end = ifd + 2 + n * 12 + 4;
-                        if end <= buf.len() {
-                            return end;
-                        }
-                    }
-                }
-                8
-            } else {
-                0
-            }
-        }),
+        Fam::Tiff => tiff_end(buf).unwrap_or_else(|| tiff_ifd_end_cheap(buf)),
         Fam::Ebml => ebml_valid_to(buf),
         Fam::Flv => flv_end(buf).unwrap_or(0),
         Fam::Mpeg => mpeg_valid_to(buf),
@@ -7126,9 +7124,7 @@ fn search_from(
         // el cierre exacto se comprueba igual al entrar en el fin.
         let (ok, closed) = if fam == Fam::Tiff
             && phys_streak < 32
-            && buf.len() >= 8
-            && (buf.starts_with(b"II") || buf.starts_with(b"MM"))
-            && valid_to_of(&buf, fam) > 8
+            && tiff_ifd_end_cheap(&buf) > 8
         {
             (true, false)
         } else {
