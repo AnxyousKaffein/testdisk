@@ -3563,3 +3563,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   MPEG-PS repartido sin hot spot unico nuevo; los dos
   mpeg_status de scoring son ventanas distintas
   (trial vs prefijo). Sin cambio de codigo. Banco verde.
+- score_asf_candidate: las dos asf_status son ventanas
+  distintas (prefijo solo en rama todo-ceros vs trial
+  completo); sin duplicado exacto fusionable. Banco verde
+  sin cambio de codigo.
