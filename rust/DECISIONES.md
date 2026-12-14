@@ -3144,3 +3144,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   cabecera + fin de IFD primero (barato); tiff_end completo
   solo ante posible cierre. real2 ~1,9s estable, TIFF/DNG
   exactos, banco completo verde.
+- Score TIFF barato-primero (como validate): sin IFD completo
+  no se paga tiff_end por candidato en Fase 2; solo ante
+  posible cierre. real2 estable ~1,9s, TIFF/DNG exactos.

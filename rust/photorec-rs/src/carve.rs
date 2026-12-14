@@ -2977,6 +2977,15 @@ fn tiff_end_magic(buf: &[u8], want_magic: u16) -> Option<usize> {
     }
 }
 fn score_tiff_candidate(trial: &[u8], cut: usize, cl: usize) -> usize {
+    // Barato primero (como en validate): sin IFD completo no hay
+    // cierre posible y tiff_end O(buf) por candidato dominaba la
+    // Fase 2 TIFF de real2 (~540ms en un hit).
+    let cheap_end = valid_to_of(trial, Fam::Tiff);
+    if cheap_end <= 8 {
+        // Sin IFD alcanzable aun: seguir a la senal de borde de abajo
+        // sin pagar el recorrido completo de strips.
+        return score_tiff_no_end(trial, cut, cl);
+    }
     match tiff_end(trial) {
         Some(e) => {
             if e > cut {
@@ -2985,7 +2994,11 @@ fn score_tiff_candidate(trial: &[u8], cut: usize, cl: usize) -> usize {
                 0
             }
         }
-        None => {
+        None => score_tiff_no_end(trial, cut, cl),
+    }
+}
+
+fn score_tiff_no_end(trial: &[u8], cut: usize, cl: usize) -> usize {
             // Sin fin alcanzable aun (IFD al final del fichero): la
             // cabecera basta como plausibilidad, pero un cluster
             // candidato TODO CEROS no es un strip (son huecos entre
@@ -3016,8 +3029,6 @@ fn score_tiff_candidate(trial: &[u8], cut: usize, cl: usize) -> usize {
             } else {
                 0
             }
-        }
-    }
 }
 
 /// EBML (Matroska/WebM): elementos ID(vint) + tamano(vint). Devuelve el
