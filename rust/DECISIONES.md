@@ -3712,3 +3712,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   real11 hacia timeout en el scorer (300s, medido). Se
   mantiene la clave por (puntero,longitud) de b47f02c7.
   Banco verde.
+- Coste JXL fragmentado: la cache por puntero ayuda en
+  repeticiones del mismo buffer; entre pegados distintos
+  la biseccion por buffer nuevo es inherente sin cursor
+  publico del fin (medido frag sintetico ~49s). Banco verde.
