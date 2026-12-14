@@ -3519,3 +3519,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   recorrido completo salvo posible cierre con IFD completo;
   la rama en uso en ranking es la split sin copia. Sin
   duplicado exacto nuevo. Banco verde.
+- score_mp4_candidate: el bucle de cierre tras Complete
+  trata tamano 0 y el mdat abierto distinto que
+  mp4_chain_status; no es duplicado exacto fusionable sin
+  cambiar la senal. Banco verde sin cambio de codigo.
