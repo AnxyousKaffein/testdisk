@@ -3236,3 +3236,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   sonda generica lo cortaba a 106496B. Aislados exactos:
   PSD 2764920B, PCX 672810B. XCF negro sigue truncado
   aislado (31078/36322): queda como hallazgo separado.
+- XCF negro aislado (31078/36322): el total parcial de la
+  capa ya cabe en el run contiguo y exact_completion cierra
+  ahi; fragmentado real11 es exacto con y sin guarda
+  (guarda de datos tras el total no cambiaba el aislado,
+  retirada). Queda como limitacion de un solo run fisico.
