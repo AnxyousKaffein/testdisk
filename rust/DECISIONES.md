@@ -3468,3 +3468,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - exact_prune: sin otro doble recorrido completo exacto
   (GIF/RIFF una llamada; PNG es su unico bucle; MP4 una
   cadena). Banco verde sin cambio de codigo.
+- exact_completion EBML: una sola lectura de cabecera
+  EBML/Segment (antes ebml_end + fallback identico). Mismo
+  fin logico; real1/real2 exactos. Banco verde.

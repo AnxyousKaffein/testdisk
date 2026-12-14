@@ -6237,37 +6237,35 @@ fn exact_completion(buf: &[u8], fam: Fam, target: usize) -> Option<usize> {
         }
         Fam::Tiff => tiff_end(buf),
         Fam::Ebml => {
-            match ebml_end(buf) {
-                Some(e) => Some(e),
-                None => {
-                    // Segmento con tamano conocido cuyo fin logico cae
-                    // dentro del buffer (con relleno cero tras el):
-                    // el fin exacto es ese fin logico.
-                    let seg_end_exact = (|| -> Option<usize> {
-                        let (id0, p) = ebml_read_id(buf, 0)?;
-                        if id0 != 0x1A45DFA3 {
-                            return None;
-                        }
-                        let (hs, ni, hunk) = ebml_read_size(buf, p)?;
-                        let i = if hunk { ni } else { ni + hs as usize };
-                        let (id1, pp) = ebml_read_id(buf, i)?;
-                        if id1 != 0x18538067 {
-                            return None;
-                        }
-                        let (seg, qq, unk) = ebml_read_size(buf, pp)?;
-                        if unk {
-                            return None;
-                        }
-                        let e = qq + seg as usize;
-                        if e <= buf.len() {
-                            Some(e)
-                        } else {
-                            None
-                        }
-                    })();
-                    seg_end_exact
+            // Una sola lectura de cabecera EBML/Segment: ebml_end es
+            // exactamente ese fin logico si cabe en el buffer. El
+            // fallback anterior repetia la misma lectura identica.
+            let seg_end_exact = (|| -> Option<usize> {
+                let (id0, p) = ebml_read_id(buf, 0)?;
+                if id0 != 0x1A45DFA3 {
+                    return None;
                 }
-            }
+                let (hs, ni, hunk) = ebml_read_size(buf, p)?;
+                let i = if hunk { ni } else { ni + hs as usize };
+                if i + 4 > buf.len() {
+                    return None;
+                }
+                let (id1, pp) = ebml_read_id(buf, i)?;
+                if id1 != 0x18538067 {
+                    return None;
+                }
+                let (seg, qq, unk) = ebml_read_size(buf, pp)?;
+                if unk {
+                    return None;
+                }
+                let e = qq + seg as usize;
+                if e <= buf.len() {
+                    Some(e)
+                } else {
+                    None
+                }
+            })();
+            seg_end_exact
         }
         Fam::Png => png_end(buf),
         Fam::Mpeg => mpeg_end(buf),
