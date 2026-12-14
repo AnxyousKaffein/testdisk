@@ -3178,3 +3178,17 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   CSR 65536 buckets + firmas de 1B aparte): real2 scan
   750ms->268ms, imagen vacia 256MB 2,3-2,7s->1,6s. Mismos hits
   (filtro de 2B exacto sobre el ancla). Banco completo verde.
+- Oraculo JXL puro re-verificado en esta maquina: sonda C con
+  libjxl por streaming (1024B) da FULL_IMAGE con consumo
+  exacto 18771B en real11 (640x360), NEED_MORE si falta 1B y
+  resto 4096B con basura anhхdida sin consumirla. djxl
+  confirma: completo decodifica, truncado -1 falla, +4096B
+  produce el mismo PNG. El fin existe solo decodificando el
+  frame ANS; no hay longitud total en claro en la cabecera
+  bitstream. Sin decoder Rust en el arbol, JXL puro sigue
+  Generic (aislado: 0 recuperados, 0 falsos exactos).
+- BPG/WDP: no hay bpgdec/JxrDecApp local; ffmpeg no tiene
+  decoder bpg/jpegxr/wdp y rechaza ambas muestras sinteticas.
+  BPG se mantiene por tamano declarado (73B exacto aislado);
+  WDP por cierre TIFF compartido (226/262B, strip en 98+128).
+  Sin afirmacion de validez visual.
