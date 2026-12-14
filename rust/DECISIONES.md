@@ -3726,3 +3726,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   el ultimo frame antes de terminar el stream (47s,
   no-exacto medido), asi que no acota. Se mantiene la
   puerta solo-init de d032f29d. Banco verde.
+- Reutilizar la primera decodificacion JXL como cota
+  probado y revertido: baja poco el fragmentado
+  sintetico (~50s -> ~43s, sigue no-exacto) y real11
+  sigue ~66s; el coste es la biseccion por buffer
+  distinto, no esa pasada. Banco verde.
