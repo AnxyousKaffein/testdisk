@@ -7431,9 +7431,14 @@ fn search_from(
                 // contra la mediana de ganancias previas del mismo
                 // archivo: si es < 40% de la mediana y ya hay historial
                 // (>=2 pegados), es ruptura: deshacer y defragmentar.
+                // Un solo par de decodificaciones por pegado: el
+                // historial de ganancias reutiliza este mismo par
+                // en vez de decodificar buf dos veces mas.
+                let jpeg_now = decode_jpeg_scan(&buf);
+                let jpeg_before = decode_jpeg_scan(&buf[..prev_len]);
                 let broken = {
-                    let now = decode_jpeg_scan(&buf);
-                    let before = decode_jpeg_scan(&buf[..prev_len]);
+                    let now = jpeg_now;
+                    let before = jpeg_before;
                     let gain = match (&now, &before) {
                         (JpegScan::OutOfData(a), JpegScan::OutOfData(b)) => a.saturating_sub(*b),
                         (JpegScan::Complete, _) => usize::MAX,
@@ -7457,9 +7462,7 @@ fn search_from(
                     }
                 };
                 if !broken {
-                    if let (JpegScan::OutOfData(a), JpegScan::OutOfData(b)) =
-                        (decode_jpeg_scan(&buf), decode_jpeg_scan(&buf[..prev_len]))
-                    {
+                    if let (JpegScan::OutOfData(a), JpegScan::OutOfData(b)) = (jpeg_now, jpeg_before) {
                         jpeg_gain_history.push(a.saturating_sub(b));
                     }
                 }

@@ -3448,3 +3448,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - score_asf_candidate: sin duplicado exacto (la primera
   asf_status es sobre el prefijo solo en la rama todo-ceros;
   la de trial ya se guarda una vez). Sin cambio. Banco verde.
+- Sonda JPEG Fase 1: un solo par decode_jpeg_scan por
+  pegado (el historial reutiliza now/before en vez de
+  decodificar buf y su prefijo otra vez). Mismos retornos;
+  real1/real2 exactos. Banco verde.
