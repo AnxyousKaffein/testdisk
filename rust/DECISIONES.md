@@ -3426,3 +3426,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   decode_jpeg_scan devuelva MCUs del prefijo (hoy solo
   progreso en bits); ocurre solo al cerrar. Sin cambio.
   Banco verde.
+- MP4 en validate_prefix: chain+total solo se pagan cuando
+  la cadena ya cerro (cerca del fin); en curso va una sola
+  vez al validador lineal. mp4_total_size trata distinto
+  el tamano 0 tras atomos completos: sin equivalencia no
+  se fusiona. Banco verde.
