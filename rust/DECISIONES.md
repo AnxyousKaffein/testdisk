@@ -3576,3 +3576,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   misma senal incremental barata; el recorrido completo
   solo queda en cola cero de posible cierre. Sin duplicado
   nuevo. Banco verde sin cambio de codigo.
+- Avance EBML en Fase 2: before/after son buffers
+  distintos y validate_prefix no devuelve el valid_to
+  numerico que compara; sin cambiar su contrato no hay
+  reutilizacion exacta. Banco verde sin cambio.
