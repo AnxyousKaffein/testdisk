@@ -263,15 +263,18 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
                     // (Version anterior: reanudar siempre en
                     // q-(max_len-1) degradaba huecos largos a paso
                     // ~max_len por iteracion, medido en vacio.)
+                    // Un solo recorrido por chunk hasta el primer
+                    // byte presente (antes: all() + bucle byte a byte
+                    // sobre el mismo chunk en huecos cortos).
                     let mut q = p;
                     while q + 1 < slice.len() {
                         let chunk_end = (q + 4096).min(slice.len());
-                        if slice[q..chunk_end].iter().all(|b| !first_present[*b as usize]) {
-                            q = chunk_end;
-                        } else {
-                            while q < chunk_end && !first_present[slice[q] as usize] {
-                                q += 1;
-                            }
+                        let mut r = q;
+                        while r < chunk_end && !first_present[slice[r] as usize] {
+                            r += 1;
+                        }
+                        q = r;
+                        if q < chunk_end {
                             break;
                         }
                     }

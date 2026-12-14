@@ -3534,3 +3534,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   234->209): anclas 00.. largas cruzan el primer no-cero
   desde mas alla de max_len-1. Se mantiene el barrido por
   posicion con presencia. Banco verde.
+- Salto por presencia en una pasada por chunk (antes
+  all() + bucle byte a byte sobre el mismo chunk en
+  huecos cortos): mismo q y misma regla de borde.
+  Conteos identicos (290/939/234) y borde sintetico OK.
+  Banco verde.
