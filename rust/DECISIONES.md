@@ -3353,3 +3353,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   falsos (~2,1-2,5s), no aislable a is_data_cluster sin
   instrumentar; en corpus reales ya va cacheado una vez.
   Sin ganancia demostrada no se paraleliza. Banco verde.
+- exact_chain: ya acotado por presupuesto de estados (2M)
+  y de bytes copiados (256MiB); compartir buffers entre
+  estados del beam seria un cambio grande sin equivalencia
+  trivial ni hot spot unico nuevo medido. Banco verde.
