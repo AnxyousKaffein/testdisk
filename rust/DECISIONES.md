@@ -3151,3 +3151,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   ADR-183/185/186; el resto es trabajo de defrag exacta
   (busqueda general con backtracking acotado) que el escaneo
   simple del sistema no hace. Ratios medidos en esta pasada.
+- Score TIFF barato-primero en Fase 2: fin de IFD sin strips
+  antes de pagar tiff_end por candidato (valid_to_of pagaba
+  el recorrido completo). real2 estable ~1,9s, TIFF/DNG
+  exactos, banco completo verde.

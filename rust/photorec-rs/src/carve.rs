@@ -2980,7 +2980,33 @@ fn score_tiff_candidate(trial: &[u8], cut: usize, cl: usize) -> usize {
     // Barato primero (como en validate): sin IFD completo no hay
     // cierre posible y tiff_end O(buf) por candidato dominaba la
     // Fase 2 TIFF de real2 (~540ms en un hit).
-    let cheap_end = valid_to_of(trial, Fam::Tiff);
+    // Fin barato: fin del primer IFD si esta completo (sin strips).
+    // valid_to_of pagaria tiff_end completo por candidato en Fase 2.
+    let cheap_end = {
+        if trial.len() >= 8 && (trial.starts_with(b"II") || trial.starts_with(b"MM")) {
+            let le = trial.starts_with(b"II");
+            let u16v = |o: usize| -> Option<usize> {
+                let s = trial.get(o..o + 2)?;
+                Some(if le { u16::from_le_bytes([s[0], s[1]]) } else { u16::from_be_bytes([s[0], s[1]]) } as usize)
+            };
+            let u32v = |o: usize| -> Option<usize> {
+                let s = trial.get(o..o + 4)?;
+                Some(if le { u32::from_le_bytes([s[0], s[1], s[2], s[3]]) } else { u32::from_be_bytes([s[0], s[1], s[2], s[3]]) } as usize)
+            };
+            if u16v(2) == Some(42) {
+                if let (Some(ifd), Some(n)) = (u32v(4), u16v(2).and_then(|_| u16v(u32v(4)?))) {
+                    let end = ifd + 2 + n * 12 + 4;
+                    if end <= trial.len() { end } else { 8 }
+                } else {
+                    8
+                }
+            } else {
+                8
+            }
+        } else {
+            0
+        }
+    };
     if cheap_end <= 8 {
         // Sin IFD alcanzable aun: seguir a la senal de borde de abajo
         // sin pagar el recorrido completo de strips.
