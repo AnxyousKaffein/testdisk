@@ -3528,3 +3528,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   completo); solo TIFF la evita por leer cabecera+cola.
   Sin vista logica equivalente por familia no se toca.
   Banco verde sin cambio de codigo.
+- Salto de ceros en scan probado y revertido: aceleraba
+  mucho (vacio 256MB -> 0,04s) pero perdia firmas reales
+  en corpus (real2 290->286, real9 939->928, real3
+  234->209): anclas 00.. largas cruzan el primer no-cero
+  desde mas alla de max_len-1. Se mantiene el barrido por
+  posicion con presencia. Banco verde.
