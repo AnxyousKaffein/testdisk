@@ -3276,3 +3276,11 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   replica esa transliteracion. Sin bpgdec/libbpg local
   (ffmpeg sin decoder bpg): tamaño declarado verificado,
   sin afirmacion de validez visual.
+- Oraculos locales (reconfirmado ejecutando): JXL si
+  (libjxl/djxl/ImageMagick JXL rw+, imagen 640x360
+  identificada); BPG/WDP no (delegados bpgdec/JxrDecApp
+  ausentes, libjpegxr no encontrada, plugin Qt kimg_jxr
+  sin su libreria). libjxl NO se enlaza en el carver
+  (romperia el Rust puro): queda como oraculo externo de
+  verificacion del fin ANS ya medido. Workers por defecto
+  (16) son lo mas rapido medido en real2/real9.
