@@ -3119,3 +3119,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   conversion pura a Rust. Decision: JXL puro queda Generic
   (sin ensamblado exacto) documentado; contenedor si cubierto.
   No se cablea un total inventado ni se anade dependencia C.
+- Perfil real2 tras ADR-185: TIFF seguia dominando la busqueda
+  general por doble tiff_end por pegado en la sonda (nm +
+  valid_to_of). Una sola pasada por pegado: tiempo estable
+  ~1,9s en real2, TIFF/DNG exactos, banco completo verde.

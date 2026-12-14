@@ -7029,10 +7029,15 @@ fn search_from(
                     // cluster pegado (medido en real2: el TIFF saltaba a
                     // un run ajeno en el cluster logico 6). Mientras no
                     // haya fin alcanzado, es "necesita mas datos".
-                    let nm = tiff_end(&buf).is_none()
+                    // Una sola pasada tiff_end por pegado (antes: nm +
+                    // valid_to_of lo calculaban dos veces: ~550ms en
+                    // la busqueda general TIFF de real2).
+                    let te = tiff_end(&buf);
+                    let nm = te.is_none()
                         && buf.len() >= 8
                         && (buf.starts_with(b"II") || buf.starts_with(b"MM"));
-                    (valid_to_of(&buf, fam), nm)
+                    let v = te.unwrap_or_else(|| valid_to_of(&buf, fam));
+                    (v, nm)
                 } else {
                     (valid_to_of(&buf, fam), false)
                 };
