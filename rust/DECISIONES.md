@@ -3659,3 +3659,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   binarios ausentes y ffmpeg rechaza ambas muestras. El
   carver mantiene BPG exacto por tamano declarado (73B) y
   WDP al fin declarado 226B, sin validez visual afirmada.
+- Perfil tras CWS/JXL: scan ~160-205ms dominante y
+  MPEG-PS repartido sin hot spot unico nuevo; la sonda PS
+  tampoco admite senal incremental barata equivalente.
+  Banco verde sin cambio de codigo.
