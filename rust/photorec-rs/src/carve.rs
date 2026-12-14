@@ -4046,14 +4046,15 @@ fn mpeg_end(buf: &[u8]) -> Option<usize> {
 }
 
 fn score_mpeg_candidate(trial: &[u8], cut: usize, _cl: usize) -> usize {
-    let (v_t, _) = mpeg_status(trial);
+    // Un solo mpeg_status(trial) por candidato (antes se recorría
+    // dos veces solo para quedarse con needs_more la segunda).
+    let (v_t, nm_t) = mpeg_status(trial);
     if v_t > cut {
         return v_t - cut;
     }
     // En curso dentro de un PES/TS grande: mismo fin bueno que el
     // prefijo y parseo en "necesita mas" = avance plausible.
     let (v_p, nm) = mpeg_status(&trial[..cut.min(trial.len())]);
-    let (_, nm_t) = mpeg_status(trial);
     if nm_t && v_t == v_p {
         return (trial.len() - cut).min(4096);
     }

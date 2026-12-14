@@ -3441,3 +3441,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   (ok,closed) previo al pegado); reutilizar uno en otro
   cambiaria la senal de ruptura. Sin equivalencia medida
   no se tocan. Banco verde.
+- score_mpeg_candidate: un solo mpeg_status(trial) por
+  candidato (antes dos recorridos identicos solo para
+  needs_more en el segundo). Mismos retornos; real3/real9
+  exactos. Banco verde.
