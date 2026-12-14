@@ -6109,10 +6109,15 @@ fn exact_prune(buf: &[u8], fam: Fam) -> bool {
             }
         }
         Fam::Asf => {
-            if let Some(e) = asf_end(buf) {
-                e < buf.len() && buf[e..].iter().any(|b| *b != 0)
+            // Un solo asf_status (antes asf_end + asf_status). Poda:
+            // cierre con datos no-cero tras el fin logico, o parseo
+            // sin necesidad de mas que no llega al fin. Exacto:
+            // asf_end = !nm con v en rango y v>hdr.
+            let (v, nm) = asf_status(buf);
+            let hdr_sz = asf_obj_size(buf, 0).unwrap_or(0);
+            if v > 0 && v <= buf.len() && !nm && v > hdr_sz {
+                v < buf.len() && buf[v..].iter().any(|b| *b != 0)
             } else {
-                let (v, nm) = asf_status(buf);
                 !nm && v < buf.len()
             }
         }

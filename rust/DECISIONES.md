@@ -3459,3 +3459,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   mpeg_status(trial) son buffers distintos (prefijo vs
   pegado); no hay duplicado exacto reutilizable alli.
   Banco verde.
+- Poda ASF en un solo asf_status (antes asf_end +
+  asf_status); cierre = !nm con v en rango y v>hdr, como
+  asf_end. real4/real2 exactos. Banco verde.
