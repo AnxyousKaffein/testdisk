@@ -6629,7 +6629,15 @@ fn exact_chain(
         return finals.into_iter().next().map(|(_, b, f)| (b, f, true));
     }
     finals.sort_by(|a, b| {
-        if fam == Fam::Mp4 {
+        if fam == Fam::Declared && a.1.starts_with(b"\x1f\x07\x00") {
+            // DV: toda frontera de frame pasa exact_accept (syncs
+            // validos), asi que por coste solo ganaba el final mas
+            // corto (medido aislado: 4608000B/32 frames frente a
+            // 10800000B/75 frames correctos). Entre finales DV
+            // aceptados manda consumir mas frames validos; a igual
+            // longitud, el coste actual desempata.
+            b.1.len().cmp(&a.1.len()).then_with(|| a.0.cmp(&b.0))
+        } else if fam == Fam::Mp4 {
             // 1) moov<->mdat coherente manda: un cierre con moov
             // ajeno (stco fuera del mdat) es peor que cualquier
             // otro cierre (medido en real2). Neutral (None) entre
@@ -6792,6 +6800,15 @@ fn validate_new_family(buf: &[u8], fam: Fam) -> (bool, bool) {
             if buf.len() >= 17 && buf[0] == 0x06 && buf[1] == 0x0E && buf[2] == 0x2B && buf[3] == 0x34 {
                 let done = mxf_total_size(buf).map(|d| d >= buf.len().saturating_sub(4)).unwrap_or(false);
                 return (true, done);
+            }
+            // DV: dv_total_size devuelve buf.len() en CUALQUIER
+            // frontera de frame (32 frames tambien "cierran" asi).
+            // En la busqueda general eso cerraba el .dv contiguo a
+            // 4608000B (medido: real9 aislado 10800000B -> 4608000B).
+            // Aqui (prefijo en curso) DV nunca es cierre: el cierre
+            // exacto lo decide exact_completion con cola cero/fin.
+            if buf.len() >= 3 && &buf[0..3] == b"\x1f\x07\x00" {
+                return (true, false);
             }
             let d = declared_size(buf);
             if buf.len() >= 12 && &buf[8..12] == b"AVI " {
@@ -7335,7 +7352,33 @@ fn search_from(
                     (prev_len, true)
                 } else if fam == Fam::Declared && buf.starts_with(b"\x1f\x07\x00") {
                     // DV: sin recorrer frames en Fase 1 (syncs O(n) por pegado).
-                    (prev_len, true)
+                    // Senal de avance barata: la ultima frontera de frame
+                    // completa CON sync valido dentro del buffer pegado.
+                    // Solo se miran las <=2 fronteras que el pegado
+                    // puede haber completado (prev_len..buf.len()), no
+                    // todo el buffer; el sync inicial ya es valido por
+                    // la rama. Sin avance nuevo y sin cierre, la sonda
+                    // generica rompe en prev_len (antes: (prev_len,true)
+                    // siempre -> nunca avanzaba y entregaba prefijo).
+                    let mut v = prev_len;
+                    for fs in [144000usize, 120000usize] {
+                        // Fronteras fs*k en (prev_len, buf.len()].
+                        let k0 = prev_len / fs + 1;
+                        let k1 = buf.len() / fs;
+                        let mut k = k0;
+                        while k <= k1 {
+                            let off = k * fs;
+                            if off + 3 <= buf.len() && &buf[off..off + 3] == b"\x1f\x07\x00" && off > v {
+                                v = off;
+                            }
+                            k += 1;
+                        }
+                    }
+                    // Necesita mas solo si no hay frontera nueva aun
+                    // pero el buffer aun no llega a un frame completo:
+                    // el flujo sigue en curso (como MXF/QOI).
+                    let nm = v == prev_len && buf.len() < 120000;
+                    (v, nm)
                 } else if fam == Fam::Declared
                     && (buf.starts_with(b".RMF") || buf.starts_with(b"FWS") || buf.starts_with(b"CWS") || buf.starts_with(b"ZWS"))
                 {

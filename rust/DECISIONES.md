@@ -3212,3 +3212,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   de valid_to_of (tiff_end o fin barato de IFD) sin la segunda
   pasada tiff_end+valid_to_of por pegado. real2 ~1,5s y
   real6 ~0,3s estables, TIFF/DNG exactos, banco verde.
+- DV contiguo no se trunca mas: validate_new_family ya no
+  trata una frontera de frame intermedia como cierre (en curso,
+  nunca cerrado); la sonda de avance DV usa la ultima frontera
+  con sync en los frames completados por el pegado. Aislado:
+  10800000B exacto (antes 4608000B); real9 fragmentado exacto.
+  Banco completo verde.
