@@ -3166,3 +3166,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   Sin decoder en Rust no hay cierre determinista barato:
   se mantiene Generic (0 falsos exactos en real11, verificado
   ejecutando el carver sobre el .jxl aislado: 0 recuperados).
+- Guarda TIFF de re-ranking: tiff_end solo al llegar a los
+  32 pegados (antes se evaluaba en cada iteracion de Fase 1
+  por el cortocircuito tardio de la condicion compuesta).
+  real2 estable ~1,6s, TIFF/DNG exactos, banco verde.

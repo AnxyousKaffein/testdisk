@@ -6838,8 +6838,12 @@ fn search_from(
         // re-ranking cada 32 pegados; alli la senyal de borde decide
         // y el fisico siguiente solo gana si puntua mejor o empata
         // (desempate por distancia).
-        if fam == Fam::Tiff && phys_streak >= 32 && depth < 24 && tiff_end(&buf).is_none() {
-            break;
+        if fam == Fam::Tiff && phys_streak >= 32 && depth < 24 {
+            // Solo pagar tiff_end al llegar al re-ranking (antes se
+            // evaluaba en cada iteracion por cortocircuito tardio).
+            if tiff_end(&buf).is_none() {
+                break;
+            }
         }
         // TIFF en Fase 1 sin fin aun: validate_prefix recorreria strips
         // O(buf) por pegado sin senal nueva (ver ADR-185). Con IFD ya
