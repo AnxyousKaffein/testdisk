@@ -3105,3 +3105,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   segun corpus (ver ADR-183); el escaneo puro es 0,6-0,75s en
   ambos mundos: el resto es defrag exacta, trabajo que el
   sistema no hace (sus 0,06s no recuperan fragmentados).
+- Perfil tras ADR-183/185 (real9): coste repartido sin cuello
+  unico (Declared 229ms, Mp4 216ms, Mpeg 192ms en Fase A);
+  escaneo 0,6s domina el total (~1,3s). Sin cambios de codigo
+  de busqueda en este paso: banco completo verde.
