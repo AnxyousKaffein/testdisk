@@ -3511,3 +3511,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - score_ebml_candidate: ebml_end es O(1) de cabecera y
   ebml_valid_to es el unico recorrido completo; sin doble
   recorrido que fusionar. Banco verde sin cambio.
+- score JPEG: jpeg_base se calcula una vez por ruptura y
+  la ventana es el candidato (2 clusters), no un segundo
+  recorrido completo del prefijo por candidato. Sin cambio.
+  Banco verde.
