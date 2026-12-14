@@ -3246,3 +3246,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   parcial no es el total (XCF negro: a 32768B la capa daba
   31078 pero el canal Selection Mask posterior lleva el fin
   real a 36322). Aislado y fragmentado exactos. Banco verde.
+- Perfil final tras las sondas por familia: ratios medidos
+  en esta pasada; el resto es busqueda general acotada que
+  el escaneo simple del sistema no hace. Banco verde.
