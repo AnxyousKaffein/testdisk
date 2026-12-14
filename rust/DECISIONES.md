@@ -3465,3 +3465,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - Poda EBML: ebml_end es O(1) de cabecera y ebml_status
   solo corre si no cierra; no hay doble recorrido completo
   que fusionar alli. Banco verde.
+- exact_prune: sin otro doble recorrido completo exacto
+  (GIF/RIFF una llamada; PNG es su unico bucle; MP4 una
+  cadena). Banco verde sin cambio de codigo.
