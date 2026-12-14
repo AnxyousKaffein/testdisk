@@ -3202,3 +3202,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   La sonda post-pegado barata se descarto: perdia deteccion
   temprana de cierre (real2 1,5s->2,7s medido) y se revierte
   al tiff_end por pegado. Resultado final ~1,5s, banco verde.
+- Perfil tras escaneo por pares + TIFF sin copia: scan
+  ~216-276ms; TIFF ~523ms en real2 (busqueda general con
+  tiff_end por pegado, necesaria para cierre temprano);
+  DV/MP4/MPEG repartidos sin hot spot unico nuevo. La rama
+  Declared general (tamanos declarados/BMP/WebP) depende del
+  buffer pegado y no se acota sin equivalencia. Banco verde.
