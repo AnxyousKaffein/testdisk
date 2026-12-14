@@ -3357,3 +3357,10 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   y de bytes copiados (256MiB); compartir buffers entre
   estados del beam seria un cambio grande sin equivalencia
   trivial ni hot spot unico nuevo medido. Banco verde.
+- Salto por presencia en scan (137 bytes sin firma):
+  tramos de bytes que no inician ninguna firma se saltan
+  por chunks y se reanuda max_len-1 antes del primer byte
+  con firma (borde completo, incl. firmas con offset).
+  Conteos identicos (290/939/234), sintetica de borde
+  00 00 tras hueco detectada, vacio 256MB ~1,6s.
+  Banco verde.

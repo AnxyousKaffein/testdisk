@@ -212,8 +212,22 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
         }
     }
     csr_start.push(csr_flat.len());
+    // Presencia por primer byte: 137 de 256 bytes no inician ninguna
+    // firma (extraida o manual). El bucle por posicion salta esos
+    // bytes sin tocar CSR; al reanudar tras un tramo asi retrocede
+    // max_len-1 para no perder inicios que crucen el borde (la
+    // firma ancla en su primer byte, asi que un inicio dentro del
+    // tramo implicaria un primer byte con firma: imposible).
+    let max_len = sigs.iter().map(|s| s.bytes.len()).max().unwrap_or(0).max(1);
+    let mut first_present = [false; 256];
+    for sig in sigs.iter() {
+        if sig.bytes.len() >= 2 {
+            first_present[sig.bytes[0] as usize] = true;
+        }
+    }
     let csr_start_ref: &[usize] = &csr_start;
     let csr_flat_ref: &[usize] = &csr_flat;
+    let first_present_ref: &[bool; 256] = &first_present;
     let mut handles = Vec::new();
     let mut start = 0usize;
     while start < data.len() {
@@ -225,6 +239,8 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
         let sigs_ref: &'static [Sig] = unsafe { std::mem::transmute(&sigs[..]) };
         let csr_start: &'static [usize] = unsafe { std::mem::transmute(csr_start_ref) };
         let csr_flat: &'static [usize] = unsafe { std::mem::transmute(csr_flat_ref) };
+        let first_present: &'static [bool; 256] = unsafe { std::mem::transmute(first_present_ref) };
+        let max_len = max_len;
         handles.push(std::thread::spawn(move || {
             let mut hits = Vec::new();
             // Ancla: primer byte DE LA FIRMA. La firma vive en
@@ -234,6 +250,27 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
             // comparar firmas.
             let mut p = 0usize;
             while p + 1 < slice.len() {
+                if !first_present[slice[p] as usize] {
+                    // Tramo sin inicios posibles: saltar al primer
+                    // byte con firma (chunks todo-ausentes) y reanudar
+                    // max_len-1 antes de el, para conservar cualquier
+                    // inicio cuyo ancla este en ese byte con firma o
+                    // justo antes del salto con ventana que lo cruce.
+                    let mut q = p;
+                    while q + 1 < slice.len() {
+                        let chunk_end = (q + 4096).min(slice.len());
+                        if slice[q..chunk_end].iter().all(|b| !first_present[*b as usize]) {
+                            q = chunk_end;
+                        } else {
+                            while q < chunk_end && !first_present[slice[q] as usize] {
+                                q += 1;
+                            }
+                            break;
+                        }
+                    }
+                    p = q.saturating_sub(max_len - 1).max(p + 1);
+                    continue;
+                }
                 let key = ((slice[p] as usize) << 8) | slice[p + 1] as usize;
                 let a = csr_start[key];
                 let b = csr_start[key + 1];
