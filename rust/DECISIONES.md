@@ -3721,3 +3721,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   real (init barato sin render, medido ~0ms). Corpus sin
   JXL vuelven a 290/939/234 firmas en ~0,6s; JXL puro
   aislado/real11 exactos. Banco verde.
+- Puerta is_last en el total JXL probada y revertida: el
+  buffer intermedio del fragmentado sintetico ya carga
+  el ultimo frame antes de terminar el stream (47s,
+  no-exacto medido), asi que no acota. Se mantiene la
+  puerta solo-init de d032f29d. Banco verde.
