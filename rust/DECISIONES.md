@@ -3614,3 +3614,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - score_flv_candidate: el segundo flv_status es sobre el
   prefijo y solo sin avance tras el corte; su fin bueno
   no se deduce del primero (trial). Banco verde sin cambio.
+- score_asf_candidate: sus asf_status son ventanas
+  distintas por rama (prefijo en ceros/sin avance vs
+  trial completo); sin duplicado identico reutilizable.
+  Banco verde sin cambio de codigo.
