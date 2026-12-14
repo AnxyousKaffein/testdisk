@@ -3601,3 +3601,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   equivalente (el avance depende de packs/PES completos
   cruzando el corte); acortarla cambiaria la aceptacion.
   TS ya va incremental. Banco verde sin cambio.
+- score_flv_candidate: el segundo flv_status es sobre el
+  prefijo y solo sin avance tras el corte; no es duplicado
+  identico del primero sobre trial. Banco verde sin cambio.
