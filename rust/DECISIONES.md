@@ -3263,3 +3263,10 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   entrenado aqui aprenderia sesgo de muxer sin cierre
   verificable: ningun modelo hasta tener decoder Rust o
   corpus etiquetado por decodificador externo.
+- WDP sintetico (real12): fin declarado verificado
+  StripOffsets(98)+StripByteCounts(128)=226 sobre un
+  fichero de 262B cuyos 36B restantes son relleno patron
+  fuera del strip. El recorte a 226 es el fin declarado
+  correcto (identico al sistema), no un truncado del
+  carver. Sigue sin decoder JXR local: ninguna afirmacion
+  de validez visual.
