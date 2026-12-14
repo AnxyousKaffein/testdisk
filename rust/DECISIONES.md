@@ -3364,3 +3364,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   Conteos identicos (290/939/234), sintetica de borde
   00 00 tras hueco detectada, vacio 256MB ~1,6s.
   Banco verde.
+- parse_sigs duplicado (scan+recover) medido: vacio
+  0B/12B en ~1ms por ejecucion; cachearlo con OnceLock
+  ahorraria ~1ms sin cambiar indices. No se toca. Banco verde.
