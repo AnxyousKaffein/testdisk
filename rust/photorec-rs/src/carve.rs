@@ -7022,6 +7022,17 @@ fn validate_new_family(buf: &[u8], fam: Fam) -> (bool, bool) {
             // (EOS/consumo-total/TS alineado a len): un PES que acaba
             // en la frontera del cluster NO es cierre (real3). Sin esa
             // guarda, Fase 1 devolvia "completo" en 4096B.
+            // PS: un solo mpeg_ps_status por pegado (antes mpeg_end
+            // + mpeg_status lo recorrían dos veces). Cierre PS =
+            // consumo total o cola cero con parseo sin necesidad de
+            // mas, exactamente como en mpeg_end para PS.
+            if buf.len() >= 4 && buf[0] == 0 && buf[1] == 0 && buf[2] == 1 && buf[3] == 0xBA {
+                let (v, nm) = mpeg_ps_status(buf);
+                if v > 0 && v <= buf.len() && !nm && (v == buf.len() || buf[v..].iter().all(|b| *b == 0)) {
+                    return (true, v >= buf.len().saturating_sub(188));
+                }
+                return (v > 0 || nm, false);
+            }
             if let Some(e) = mpeg_end(buf) {
                 (true, e >= buf.len().saturating_sub(188))
             } else {

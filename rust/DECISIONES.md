@@ -3391,3 +3391,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   tolera basura tras conocidos; open_mdat exige frontera
   exacta). Sin equivalencia exacta medida no se fusionan.
   Banco verde.
+- PS en validate_new_family: un solo mpeg_ps_status por
+  pegado (antes mpeg_end + mpeg_status lo recorrían dos
+  veces); cierre = consumo total o cola cero sin
+  needs_more, identico a mpeg_end para PS. real3/real9
+  exactos. Banco verde.
