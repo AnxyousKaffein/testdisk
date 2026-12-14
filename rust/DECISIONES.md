@@ -3547,3 +3547,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   igualdad; conteos identicos en corpus/vacio/denso y
   borde sintetico; vacio 256MB ~1,45s -> ~1,22s medido
   contra el binario anterior. Banco verde.
+- Filtro por cuarto byte probado y revertido: mejora
+  vacio/corpus pero empeora denso aleatorio en pasadas
+  repetidas (0,58s -> 0,66s); sin ganancia neta demostrada
+  se mantiene el filtro de tercer byte. Banco verde.
