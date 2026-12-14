@@ -3413,3 +3413,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   cierra, gif_valid_to son recorridos con semanticas
   distintas y gif_status (con LZW) endureceria la senal:
   sin equivalencia exacta no se fusionan. Banco verde.
+- EBML en validate_new_family: ebml_end es O(1) de cabecera
+  (sin Segment conocido devuelve None enseguida) y solo si
+  no cierra se paga ebml_valid_to una vez. No hay doble
+  recorrido completo que fusionar. Banco verde.
