@@ -3484,3 +3484,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   real1 PNG (exacto -> no-exacto) porque el bucle unico
   repetia la lectura del tipo ya avanzada/con otro origen
   que png_end; se mantiene png_end + bucle CRC. Banco verde.
+- Resto de exact_accept (Declared/GIF/Tiff/ASF/MPEG/EBML):
+  una sola llamada de su familia por rama, sin duplicado
+  exacto en la misma condicion. Banco verde sin cambio.
