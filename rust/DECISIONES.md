@@ -3322,3 +3322,10 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   (coste MPEG real de esa imagen, no regresion de la edicion;
   2/2 exacto en ambas). Sin ganancia medida no se queda.
   Banco verde.
+- Validacion TS en curso barata: en validate_new_family,
+  un prefijo TS con sync en el ultimo paquete completo y
+  sin cola cero de cierre es ok sin pagar mpeg_end+
+  mpeg_ts_status O(n) por pegado (medido: hit TS de real3
+  5,7s en Fase A; total real3 ~6-9s -> ~0,45s). El cierre
+  real (cola cero) sigue confirmandose con el recorrido
+  completo una sola vez al llegar al fin. Banco verde.

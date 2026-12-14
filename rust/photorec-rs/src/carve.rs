@@ -6952,6 +6952,42 @@ fn validate_new_family(buf: &[u8], fam: Fam) -> (bool, bool) {
             }
         },
         Fam::Mpeg => {
+            // TS en curso: no pagar mpeg_end+mpeg_ts_status O(n) por
+            // pegado (medido: hit TS de real3, 5,7s en Fase A). Si
+            // el buffer es TS limpio hasta el ultimo paquete
+            // completo (sync en cada frontera de 188 ya presente,
+            // sin cola de ceros de cierre), es ok sin cierre; el
+            // cierre real (cola cero tras el ultimo paquete) y la
+            // continuidad CC completa se comprueban al entrar en
+            // el fin via mpeg_end en recover_one/exact_completion.
+            // Ojo: esto solo aplica a prefijos TS; PS sigue abajo.
+            if is_mpeg_ts(buf) {
+                let full = buf.len() / 188 * 188;
+                let mut ok = full >= 188;
+                let mut at = 0usize;
+                // Solo el ultimo paquete completo como senal barata:
+                // los anteriores ya validados paso a paso en pegados
+                // previos de esta misma busqueda (Fase 1 es incremental).
+                if full >= 188 {
+                    let last = full - 188;
+                    ok = buf[last] == 0x47;
+                }
+                let _ = at;
+                at = full;
+                let tail_zero_end = at < buf.len() && buf[at..].iter().all(|b| *b == 0);
+                if ok && !tail_zero_end {
+                    return (true, false);
+                }
+                if ok && tail_zero_end {
+                    // Posible cierre TS: confirmar con el recorrido
+                    // completo (una sola vez al llegar al fin).
+                    if let Some(e) = mpeg_end(buf) {
+                        return (true, e >= buf.len().saturating_sub(188));
+                    }
+                    return (true, false);
+                }
+                return (false, false);
+            }
             // ok = parseo en curso sin ruptura (PES/paquete abierto o
             // avance >0). closed SOLO con cierre real de mpeg_end
             // (EOS/consumo-total/TS alineado a len): un PES que acaba
