@@ -3555,3 +3555,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   segundo cero; el score a 2 clusters usa ventana distinta
   al de 1, sin equivalencia reutilizable. Banco verde sin
   cambio de codigo.
+- score_mp4_candidate: los dos mp4_open_mdat son sobre
+  ventanas distintas (prefijo en la guarda todo-ceros,
+  trial completo en coherencia NAL) y ramas excluyentes;
+  sin duplicado exacto fusionable. Banco verde sin cambio.
