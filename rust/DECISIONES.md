@@ -3455,3 +3455,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - end_found MPEG: un solo mpeg_end por llamada (antes dos
   recorridos identicos en la misma condicion). Misma
   semantica; real3 exacto. Banco verde.
+- transition_cost MPEG: mpeg_status(prev) y
+  mpeg_status(trial) son buffers distintos (prefijo vs
+  pegado); no hay duplicado exacto reutilizable alli.
+  Banco verde.
