@@ -3667,3 +3667,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   ramas Asf/Mpeg y el gain lo recalculaban sobre el mismo
   prefijo inmutable). Mismos retornos; real3/real4 exactos.
   Banco verde.
+- Avance EBML en Fase 2: before/after son buffers
+  distintos y validate_prefix no devuelve el valid_to
+  numerico que compara; sin cambiar su contrato no hay
+  reutilizacion exacta. Banco verde sin cambio de codigo.
