@@ -3255,3 +3255,11 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   esas dependencias y de otras plataformas se verificaron
   vacias/fuera de build ahi; portarlas exigiria otro target
   y librerias que este arbol no compila. Banco verde.
+- IA (reconfirmada con el inventario aislado actual):
+  45/48 fuentes aisladas exactas byte a byte por cierre
+  determinista; lo restante sin oraculo local es JXL puro
+  (fin solo decodificando ANS, ya verificado con libjxl) y
+  WDP sintetico (sin JxrDecApp). Un modelo existente o
+  entrenado aqui aprenderia sesgo de muxer sin cierre
+  verificable: ningun modelo hasta tener decoder Rust o
+  corpus etiquetado por decodificador externo.
