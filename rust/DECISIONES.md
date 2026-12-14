@@ -3147,3 +3147,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - Score TIFF barato-primero (como validate): sin IFD completo
   no se paga tiff_end por candidato en Fase 2; solo ante
   posible cierre. real2 estable ~1,9s, TIFF/DNG exactos.
+- Perfil final (real2/real9): sin hot spot unico nuevo tras
+  ADR-183/185/186; el resto es trabajo de defrag exacta
+  (busqueda general con backtracking acotado) que el escaneo
+  simple del sistema no hace. Ratios medidos en esta pasada.
