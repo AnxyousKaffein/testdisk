@@ -3737,3 +3737,11 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   0,60s exacto (18771B) y real11 de ~50s a 2,47s medidos.
   Aislamiento recount 47/48 exactos (solo WDP 226/262 por
   construccion). Banco verde.
+- JXL fragmentado desordenado severo (7 frags shuffled):
+  perfil 24145 llamadas / 10930 misses a declared_size en
+  un JXL; puertas is_last/is_loading_done y acotar solo
+  scoring o solo exact_completion no bastan (siguen ~45-50s
+  no-exactos) porque los estados ya cargan el ultimo frame
+  antes del fin del stream. Se mantiene HEAD verde
+  (24e22859); el caso severo queda documentado, sin
+  regresion en el banco (2-3 frags exactos).
