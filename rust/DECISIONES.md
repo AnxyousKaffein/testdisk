@@ -3348,3 +3348,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   score_candidate_b es estructural salvo TIFF (ya sin copia).
   Sin equivalencia nueva medida no se toca el ranking.
   Banco verde.
+- exact_runs base: en imagen densa aleatoria de 256MB el
+  coste visible es escaneo+recuperacion de miles de hits
+  falsos (~2,1-2,5s), no aislable a is_data_cluster sin
+  instrumentar; en corpus reales ya va cacheado una vez.
+  Sin ganancia demostrada no se paraleliza. Banco verde.
