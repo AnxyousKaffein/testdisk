@@ -3551,3 +3551,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   vacio/corpus pero empeora denso aleatorio en pasadas
   repetidas (0,58s -> 0,66s); sin ganancia neta demostrada
   se mantiene el filtro de tercer byte. Banco verde.
+- Ranking a dos clusters: ya corta en s1==0, s1==MAX y
+  segundo cero; el score a 2 clusters usa ventana distinta
+  al de 1, sin equivalencia reutilizable. Banco verde sin
+  cambio de codigo.
