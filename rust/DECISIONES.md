@@ -3308,3 +3308,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   posicion paralelizado, no un unico bucket patologico.
   Sin salto seguro demostrado (ver ADR anterior) no se
   toca el barrido por pares. Banco verde.
+- is_data_cluster por palabras de 64b probado y revertido:
+  neutro en vacio (256MB ~1,55s en ambas) y en corpus;
+  iter().any ya iba vectorizado. Sin ganancia medida no se
+  queda codigo. Banco verde.
