@@ -3618,3 +3618,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   distintas por rama (prefijo en ceros/sin avance vs
   trial completo); sin duplicado identico reutilizable.
   Banco verde sin cambio de codigo.
+- score_mpeg_candidate: el segundo mpeg_status es sobre
+  el prefijo y solo sin avance tras el corte; su fin bueno
+  no se deduce del primero (trial). Banco verde sin cambio.
