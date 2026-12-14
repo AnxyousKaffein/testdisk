@@ -6784,7 +6784,21 @@ fn search_from(
         if fam == Fam::Tiff && phys_streak >= 32 && depth < 24 && tiff_end(&buf).is_none() {
             break;
         }
-        let (ok, closed) = validate_prefix(&buf, fam, buf.len());
+        // TIFF en Fase 1 sin fin aun: validate_prefix recorreria strips
+        // O(buf) por pegado sin senal nueva (ver ADR-185). Con IFD ya
+        // completo en buffer (valid_to>8) basta cabecera plausibe
+        // hasta el re-ranking forzado de los 32 pegados de arriba;
+        // el cierre exacto se comprueba igual al entrar en el fin.
+        let (ok, closed) = if fam == Fam::Tiff
+            && phys_streak < 32
+            && buf.len() >= 8
+            && (buf.starts_with(b"II") || buf.starts_with(b"MM"))
+            && valid_to_of(&buf, fam) > 8
+        {
+            (true, false)
+        } else {
+            validate_prefix(&buf, fam, buf.len())
+        };
         if closed {
             return (buf, frags, true);
         }
