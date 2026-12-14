@@ -3523,3 +3523,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   trata tamano 0 y el mdat abierto distinto que
   mp4_chain_status; no es duplicado exacto fusionable sin
   cambiar la senal. Banco verde sin cambio de codigo.
+- Copia del trial en score_candidate_b: estructural para
+  el resto de familias (sus scorers reciben el pegado
+  completo); solo TIFF la evita por leer cabecera+cola.
+  Sin vista logica equivalente por familia no se toca.
+  Banco verde sin cambio de codigo.
