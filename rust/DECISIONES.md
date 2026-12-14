@@ -3691,3 +3691,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   renderizar (solo offset de frame + TOC sin cola: 110+
   18639=18749 != 18771 medido). La biseccion acotada se
   queda como coste del cierre exacto. Banco verde.
+- Cierre JXL sin renderizar probado y revertido: is_last
+  tras init distingue completo/truncado en aislado, pero
+  en fragmentado dejaba de cerrar exacto (real11 no-exacto
+  medido). Se mantiene render_frame por paso de biseccion
+  (exacto, coste documentado). Banco verde.
