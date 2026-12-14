@@ -3386,3 +3386,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   revertido: conteos/borde identicos, pero sin ganancia
   medida (vacio ~1,56s igual; denso en varianza). Se
   mantiene el salto por chunks de c228ca46. Banco verde.
+- Ruta MP4 (real9, 1 hit ~91-238ms segun pasada): chain y
+  open_mdat recorren atomos con semanticas distintas (chain
+  tolera basura tras conocidos; open_mdat exige frontera
+  exacta). Sin equivalencia exacta medida no se fusionan.
+  Banco verde.
