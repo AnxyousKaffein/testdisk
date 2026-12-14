@@ -3431,3 +3431,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   vez al validador lineal. mp4_total_size trata distinto
   el tamano 0 tras atomos completos: sin equivalencia no
   se fusiona. Banco verde.
+- PNG: PngValidator exige CRC por chunk y png_end solo
+  busca IEND sin CRC; fusionarlos endureceria o relajaria
+  la senal segun el lado. Sin equivalencia exacta no se
+  tocan. Banco verde.
