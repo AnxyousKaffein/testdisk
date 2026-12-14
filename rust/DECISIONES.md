@@ -3480,3 +3480,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   son intercambiables (difieren ante atomo tamano 0), asi
   que ambos recorridos se quedan en cortocircuito. Banco
   verde sin cambio de codigo.
+- Fusion PNG de un recorrido probada y revertida: rompia
+  real1 PNG (exacto -> no-exacto) porque el bucle unico
+  repetia la lectura del tipo ya avanzada/con otro origen
+  que png_end; se mantiene png_end + bucle CRC. Banco verde.
