@@ -7377,11 +7377,16 @@ fn search_from(
                     // Una sola pasada tiff_end por pegado (antes: nm +
                     // valid_to_of lo calculaban dos veces: ~550ms en
                     // la busqueda general TIFF de real2).
-                    let te = tiff_end(&buf);
-                    let nm = te.is_none()
+                    // Una sola pasada: valid_to_of(Tiff) es
+                    // tiff_end().unwrap_or(ifd_end_cheap). Si
+                    // tiff_end cerro (v==total declarado), la sonda
+                    // ya no es "necesita mas"; si fallo, v es el fin
+                    // barato del IFD. nm = sin cierre completo y con
+                    // cabecera TIFF plausible.
+                    let v = valid_to_of(&buf, fam);
+                    let nm = v < buf.len()
                         && buf.len() >= 8
                         && (buf.starts_with(b"II") || buf.starts_with(b"MM"));
-                    let v = te.unwrap_or_else(|| valid_to_of(&buf, fam));
                     (v, nm)
                 } else {
                     (valid_to_of(&buf, fam), false)

@@ -3208,3 +3208,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   DV/MP4/MPEG repartidos sin hot spot unico nuevo. La rama
   Declared general (tamanos declarados/BMP/WebP) depende del
   buffer pegado y no se acota sin equivalencia. Banco verde.
+- Sonda post-pegado TIFF en una sola pasada: (v,nm) se deriva
+  de valid_to_of (tiff_end o fin barato de IFD) sin la segunda
+  pasada tiff_end+valid_to_of por pegado. real2 ~1,5s y
+  real6 ~0,3s estables, TIFF/DNG exactos, banco verde.
