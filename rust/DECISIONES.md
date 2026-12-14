@@ -3572,3 +3572,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   recorrer todos los paquetes por pegado; cola cero de
   posible cierre sigue pagando el recorrido completo una
   vez. PS intacto. real3/real9 exactos. Banco verde.
+- Sonda TS Fase 1 y validate_new_family comparten la
+  misma senal incremental barata; el recorrido completo
+  solo queda en cola cero de posible cierre. Sin duplicado
+  nuevo. Banco verde sin cambio de codigo.
