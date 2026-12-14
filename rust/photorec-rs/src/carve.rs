@@ -193,14 +193,14 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
     // chunk: en cada posicion mira el par (b0,b1) y solo compara firmas
     // del bucket exacto de ese par (la mayoria de buckets estan vacios).
     // El filtro de 2 bytes no puede perder hits: toda firma de >=2B
-    // contiene su par en el ancla. Firmas de 1B van en `one_byte`.
+    // contiene su par en el ancla. No hay firmas de 1B (verificado:
+    // las extraidas filtran len>=2 con algun byte no-cero en
+    // parse_sigs y las manuales son todas >=2B), asi que no hace
+    // falta rama one_byte por posicion ni ultimo byte suelto.
     let mut pair_table: Vec<Vec<Vec<usize>>> = vec![vec![Vec::new(); 256]; 256];
-    let mut one_byte: Vec<Vec<usize>> = vec![Vec::new(); 256];
     for (idx, sig) in sigs.iter().enumerate() {
         if sig.bytes.len() >= 2 {
             pair_table[sig.bytes[0] as usize][sig.bytes[1] as usize].push(idx);
-        } else if sig.bytes.len() == 1 {
-            one_byte[sig.bytes[0] as usize].push(idx);
         }
     }
     let mut csr_start: Vec<usize> = Vec::with_capacity(65537);
@@ -214,7 +214,6 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
     csr_start.push(csr_flat.len());
     let csr_start_ref: &[usize] = &csr_start;
     let csr_flat_ref: &[usize] = &csr_flat;
-    let one_ref: &[Vec<usize>] = &one_byte;
     let mut handles = Vec::new();
     let mut start = 0usize;
     while start < data.len() {
@@ -226,14 +225,13 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
         let sigs_ref: &'static [Sig] = unsafe { std::mem::transmute(&sigs[..]) };
         let csr_start: &'static [usize] = unsafe { std::mem::transmute(csr_start_ref) };
         let csr_flat: &'static [usize] = unsafe { std::mem::transmute(csr_flat_ref) };
-        let one_ref: &'static [Vec<usize>] = unsafe { std::mem::transmute(one_ref) };
         handles.push(std::thread::spawn(move || {
             let mut hits = Vec::new();
             // Ancla: primer byte DE LA FIRMA. La firma vive en
             // `sig.offset` dentro del archivo, asi que el inicio del
             // archivo es `pos - offset`. Una pasada posicion a
             // posicion: el bucket por par descarta casi todas sin
-            // comparar firmas; las firmas de 1B se comprueban aparte.
+            // comparar firmas.
             let mut p = 0usize;
             while p + 1 < slice.len() {
                 let key = ((slice[p] as usize) << 8) | slice[p + 1] as usize;
@@ -254,31 +252,7 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
                     }
                     q += 1;
                 }
-                let ob = &one_ref[slice[p] as usize];
-                for &idx in ob {
-                    let sig = &sigs_ref[idx];
-                    if &slice[p..p + 1] == sig.bytes.as_slice() {
-                        let abs = base + p as u64;
-                        let file_start = abs.saturating_sub(sig.offset as u64);
-                        if abs >= lo as u64 {
-                            hits.push(Hit { file_start, sig_idx: idx });
-                        }
-                    }
-                }
                 p += 1;
-            }
-            // Ultimo byte del slice (sin par): solo firmas de 1B.
-            if p < slice.len() {
-                for &idx in &one_ref[slice[p] as usize] {
-                    let sig = &sigs_ref[idx];
-                    if &slice[p..p + 1] == sig.bytes.as_slice() {
-                        let abs = base + p as u64;
-                        let file_start = abs.saturating_sub(sig.offset as u64);
-                        if abs >= lo as u64 {
-                            hits.push(Hit { file_start, sig_idx: idx });
-                        }
-                    }
-                }
             }
             hits
         }));

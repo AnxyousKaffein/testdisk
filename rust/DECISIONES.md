@@ -3334,3 +3334,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   MP4 repite recorridos de atomos con semanticas distintas
   (chain tolera basura tras conocidos; open_mdat no): no
   se fusionan sin equivalencia. Banco verde.
+- Rama one_byte eliminada del escaneo: verificadas 0
+  firmas de 1B (extraidas filtran len>=2 no-cero; manuales
+  todas >=2B). Conteos de firmas identicos (real2 290,
+  real9 939). Banco verde.
