@@ -3589,3 +3589,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   candidato; chain_closed se deriva de el en vez de
   recalcularlo identico. Mismas guardas (end>cut0 solo
   donde se usa); real1/real2 exactos. Banco verde.
+- Fase 2 ruta de ruptura: un solo mp4_chain_status por
+  candidato; chain_complete (con end>brk) y chain_closed
+  se derivan de el. Mismas guardas; real1/real2 exactos.
+  Banco verde.

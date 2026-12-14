@@ -8089,9 +8089,12 @@ fn search_from(
         nbuf.extend_from_slice(&data[base..end]);
         {
             let (ok0, closed0) = validate_prefix(&nbuf, fam, nbuf.len());
-            let chain_complete = fam == Fam::Mp4
-                && mp4_chain_status(&nbuf, 0) == Mp4Chain::Complete
-                && mp4_chain_end(&nbuf) > brk;
+            // Un solo mp4_chain_status por candidato en esta ruta:
+            // chain_complete y chain_closed se derivan de el (el
+            // primero exige ademas end > brk, como antes).
+            let mp4_complete = fam == Fam::Mp4
+                && mp4_chain_status(&nbuf, 0) == Mp4Chain::Complete;
+            let chain_complete = mp4_complete && mp4_chain_end(&nbuf) > brk;
             if !ok0 && !closed0 && !chain_complete {
                 continue;
             }
@@ -8114,8 +8117,7 @@ fn search_from(
                     }
                 }
             }
-            let chain_closed = fam == Fam::Mp4
-                && mp4_chain_status(&nbuf, 0) == Mp4Chain::Complete;
+            let chain_closed = mp4_complete;
             if !closed0 && !chain_closed {
                 let nxt_end = (end + cluster).min(data.len());
                 // Misma correccion de sonda que en Fase 2 (ver alli).
