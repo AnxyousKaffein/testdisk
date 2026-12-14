@@ -3109,3 +3109,13 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   unico (Declared 229ms, Mp4 216ms, Mpeg 192ms en Fase A);
   escaneo 0,6s domina el total (~1,3s). Sin cambios de codigo
   de busqueda en este paso: banco completo verde.
+- JXL puro (revision con oraculo libjxl compilado en C):
+  FULL_IMAGE/SUCCESS a los 18771B exactos del fichero de real11;
+  truncar 1B da NEED_MORE y anadir 4096 ceros deja resto 4096
+  tras FULL_IMAGE. El fin determinista existe solo decodificando
+  el frame (ANS/Huffman + prediccion): implementarlo en Rust es
+  un decodificador JXL completo, fuera del alcance de un cierre
+  por tamano declarado. Enlazar libjxl en runtime rompe la
+  conversion pura a Rust. Decision: JXL puro queda Generic
+  (sin ensamblado exacto) documentado; contenedor si cubierto.
+  No se cablea un total inventado ni se anade dependencia C.
