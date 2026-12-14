@@ -3421,3 +3421,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   O(1); el resto paga declared_size (cabecera O(1) salvo
   recorridos con sonda opaca propia). Sin doble recorrido
   completo nuevo que fusionar. Banco verde.
+- JPEG Complete en validate_prefix: el reescaneo de los
+  primeros 4KiB para densidad no es reutilizable sin que
+  decode_jpeg_scan devuelva MCUs del prefijo (hoy solo
+  progreso en bits); ocurre solo al cerrar. Sin cambio.
+  Banco verde.
