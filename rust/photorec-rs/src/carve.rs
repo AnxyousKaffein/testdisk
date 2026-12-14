@@ -252,10 +252,18 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
             while p + 1 < slice.len() {
                 if !first_present[slice[p] as usize] {
                     // Tramo sin inicios posibles: saltar al primer
-                    // byte con firma (chunks todo-ausentes) y reanudar
-                    // max_len-1 antes de el, para conservar cualquier
-                    // inicio cuyo ancla este en ese byte con firma o
-                    // justo antes del salto con ventana que lo cruce.
+                    // byte con firma (chunks todo-ausentes). Reanudar
+                    // EN ese byte (q): un inicio valido ancla en su
+                    // primer byte, que si esta en el tramo saltado
+                    // seria un byte con firma (contradiccion), asi que
+                    // ningun hit empieza dentro del tramo. El solape
+                    // max_len-1 solo hace falta al final del slice,
+                    // donde un inicio en las ultimas max_len-1
+                    // posiciones puede cruzar el borde del chunk:
+                    // ahi se retrocede para reprocesarlo completo.
+                    // (Version anterior: reanudar siempre en
+                    // q-(max_len-1) degradaba huecos largos a paso
+                    // ~max_len por iteracion, medido en vacio.)
                     let mut q = p;
                     while q + 1 < slice.len() {
                         let chunk_end = (q + 4096).min(slice.len());
@@ -268,7 +276,14 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
                             break;
                         }
                     }
-                    p = q.saturating_sub(max_len - 1).max(p + 1);
+                    if q + 1 >= slice.len() {
+                        // Fin del slice dentro del tramo: reprocesar
+                        // la ventana del borde desde el posible inicio
+                        // mas temprano que lo cruce.
+                        p = q.saturating_sub(max_len - 1).max(p + 1);
+                    } else {
+                        p = q;
+                    }
                     continue;
                 }
                 let key = ((slice[p] as usize) << 8) | slice[p + 1] as usize;

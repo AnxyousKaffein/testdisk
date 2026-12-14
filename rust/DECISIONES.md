@@ -3371,3 +3371,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   (u64,&[u8],u32) sobre la firma en vez de clonar bytes por
   hit. Misma igualdad, conteos identicos (290/939/76).
   Banco verde.
+- Salto por presencia: reanudar EN el primer byte con
+  firma (q), no q-(max_len-1) siempre: un inicio valido
+  ancla en su primer byte, imposible dentro del tramo
+  saltado. El solape max_len-1 queda solo al final del
+  slice. Vacio 256MB ~2,5-2,9s -> ~1,65s; conteos y borde
+  sintetico (3 firmas) identicos. Banco verde.
