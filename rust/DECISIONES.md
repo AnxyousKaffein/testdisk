@@ -3270,3 +3270,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   correcto (identico al sistema), no un truncado del
   carver. Sigue sin decoder JXR local: ninguna afirmacion
   de validez visual.
+- BPG sintetico (real12): total verificado contra
+  file_bpg.c: getue32(width=16,height=8,size=64) con
+  buf_ptr=9 -> 73B = longitud exacta del fichero; el Rust
+  replica esa transliteracion. Sin bpgdec/libbpg local
+  (ffmpeg sin decoder bpg): tamaño declarado verificado,
+  sin afirmacion de validez visual.
