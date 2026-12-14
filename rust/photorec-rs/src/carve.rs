@@ -6493,21 +6493,29 @@ fn validate_new_family(buf: &[u8], fam: Fam) -> (bool, bool) {
                 (v >= buf.len() || v > 0, false)
             }
         },
-        Fam::Tiff => match tiff_end(buf) {
-            Some(e) => (true, e >= buf.len()),
-            None => {
-                // Sin fin aun: con IFD completo en buffer no hay
-                // senal nueva por pegado (los strips no cambian);
-                // validar solo cabecera evita O(buf) por cluster
-                // (medido en real2: TIFF 549ms en busqueda general).
-                if buf.len() >= 8 && (buf.starts_with(b"II") || buf.starts_with(b"MM")) {
-                    let v = valid_to_of(buf, Fam::Tiff);
-                    (true, v >= buf.len() && v > 8)
+        Fam::Tiff => {
+            // Barato primero: cabecera + fin de IFD sin recorrer
+            // strips. Solo si eso sugiere cierre posible se paga
+            // tiff_end completo (antes: O(buf) por pegado, ~550ms
+            // en la busqueda general TIFF de real2).
+            if buf.len() < 8 || !(buf.starts_with(b"II") || buf.starts_with(b"MM")) {
+                (false, false)
+            } else {
+                let v = valid_to_of(buf, Fam::Tiff);
+                if v >= buf.len() && v > 8 {
+                    // Posible cierre: confirmar con recorrido completo.
+                    match tiff_end(buf) {
+                        Some(e) => (true, e >= buf.len()),
+                        None => (true, false),
+                    }
+                } else if v > 8 {
+                    // IFD completo, sin fin aun: ok sin pagar strips.
+                    (true, false)
                 } else {
-                    (false, false)
+                    (true, false)
                 }
             }
-        },
+        }
         Fam::Ebml => match ebml_end(buf) {
             Some(_) => (true, true),
             None => {

@@ -3137,3 +3137,10 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   (TIFF ya acotado). Sin cambio de logica en este paso:
   banco completo verde, ratios 19-61x vs escaneo simple del
   sistema (que no defragmenta ni valida en profundidad).
+
+## ADR-186: validacion TIFF barata primero en busqueda general
+- validate TIFF pagaba tiff_end O(buf) por pegado aunque el
+  IFD ya estuviera completo y sin fin a la vista. Ahora:
+  cabecera + fin de IFD primero (barato); tiff_end completo
+  solo ante posible cierre. real2 ~1,9s estable, TIFF/DNG
+  exactos, banco completo verde.
