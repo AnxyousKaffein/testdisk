@@ -5731,21 +5731,25 @@ fn exact_runs(data: &[u8], cl: usize, used: &HashSet<u64>) -> Vec<ExactRun> {
     if used.is_empty() {
         return base;
     }
+    // Partir cada tramo solo en los clusters usados dentro de el
+    // (ordenados una vez), en vez de un contains por cluster del
+    // tramo: misma salida, trabajo proporcional a usados en tramo.
+    let mut used_sorted: Vec<u64> = used.iter().copied().collect();
+    used_sorted.sort_unstable();
     let mut out: Vec<ExactRun> = Vec::with_capacity(base.len());
     for r in base.iter() {
+        let lo = used_sorted.partition_point(|u| *u < r.start);
+        let hi = used_sorted.partition_point(|u| *u <= r.end);
+        if lo == hi {
+            out.push(r.clone());
+            continue;
+        }
         let mut s = r.start;
-        let mut c = r.start;
-        while c <= r.end {
-            if used.contains(&c) {
-                if s <= c - 1 && s <= r.end {
-                    out.push(ExactRun { start: s, end: c - 1 });
-                }
-                s = c + 1;
-                if s > r.end {
-                    break;
-                }
+        for &u in &used_sorted[lo..hi] {
+            if s < u {
+                out.push(ExactRun { start: s, end: u - 1 });
             }
-            c += 1;
+            s = u + 1;
         }
         if s <= r.end {
             out.push(ExactRun { start: s, end: r.end });

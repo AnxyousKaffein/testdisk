@@ -3491,3 +3491,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   cientos de tramos frente a escaneo/busqueda; cambiar la
   firma a Rc tocaria dos rutas sin ganancia atribuible
   medida. Sin cambio. Banco verde.
+- exact_runs con used: cada tramo base se parte solo en
+  los clusters usados dentro de el (partition_point sobre
+  used ordenado una vez), en vez de contains por cluster.
+  Misma salida; real8/real2 exactos. Banco verde.
