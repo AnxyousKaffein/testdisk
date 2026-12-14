@@ -108,7 +108,8 @@ fn parse_sigs() -> Vec<Sig> {
         // Ancla corta verificada luego por declared_header_plausible
         // (cabecera computable por pnm_total_size).
         (0u32, "233f52414449414e4345", "hdr"), // #?RADIANCE (Radiance HDR)
-        (4u32, "4a584c20", "jxl"),       // "JXL " contenedor JPEG XL
+        (4u32, "4a584c20", "jxl"),       // "JXL " contenedor JPEG XL (Mp4)
+        (0u32, "ff0a", "jxlraw"),        // codestream JPEG XL puro (Declared, cierre por jxl-oxide)
         (0u32, "716f6966", "qoi"),       // qoif (QOI)
         (0u32, "44445320", "dds"),       // "DDS " (DirectDraw Surface)
         (0u32, "01da", "sgi"),           // SGI: magic u16be 0x01DA, verificado por cabecera+total
@@ -143,6 +144,7 @@ fn family(ext: &str, sig: &[u8]) -> Fam {
         "mpg" | "mpeg" | "ts" | "mts" | "m2ts" | "vob" => Fam::Mpeg,
         "wmv" | "wma" | "asf" => Fam::Asf,
         "jp2" | "jpx" | "j2k" | "jpc" | "jxl" => Fam::Mp4,
+        "jxlraw" => Fam::Declared,
         "dpx" | "psd" | "tga" | "dds" | "mxf" => Fam::Declared,
         "fits" | "fit" | "sgi" | "pcx" | "ogg" | "ogv" | "dv" | "rm" | "ram" | "rv" | "swf" | "xcf" | "bpg" | "wdp" => Fam::Declared,
         _ => {
@@ -623,6 +625,11 @@ impl Validator for GenericValidator {
 /// ¿La cabecera de un candidato Declared es plausible como inicio de
 /// fichero real? (anti falsos positivos tipo "BM" en pixeles).
 fn declared_header_plausible(buf: &[u8]) -> bool {
+    // JXL puro: firma FF0A; el cierre lo decide la decodificacion
+    // acotada en declared_size (sin total en claro).
+    if buf.starts_with(b"\xff\x0a") {
+        return buf.len() >= 12;
+    }
     if buf.len() >= 18 && buf.starts_with(b"BM") {
         let size = u32::from_le_bytes([buf[2], buf[3], buf[4], buf[5]]) as usize;
         let data_off = u32::from_le_bytes([buf[10], buf[11], buf[12], buf[13]]) as usize;
@@ -909,9 +916,53 @@ fn cws_inflated_total(data: &[u8], expected_total: usize) -> Option<usize> {
     }
 }
 
+/// Total de un codestream JPEG XL puro (FF0A) por decodificacion
+/// acotada con jxl-oxide (Rust puro): el minimo prefijo que
+/// decodifica completo. Biseccion sobre el buffer (log2 ~25
+/// decodificaciones maximo para 512MiB). Solo se llama con buffers
+/// que empiezan FF0A; si el buffer completo no decodifica, None.
+fn jxl_raw_total_size(buf: &[u8]) -> Option<usize> {
+    fn decodes(data: &[u8]) -> bool {
+        let mut uninit = jxl_oxide::JxlImage::builder().build_uninit();
+        if uninit.feed_bytes(data).is_err() {
+            return false;
+        }
+        match uninit.try_init() {
+            Ok(jxl_oxide::InitializeResult::Initialized(mut image)) => {
+                image.render_frame(0).is_ok()
+            }
+            _ => false,
+        }
+    }
+    if buf.len() < 12 || !decodes(buf) {
+        return None;
+    }
+    let mut lo = 12usize;
+    let mut hi = buf.len();
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        if decodes(&buf[..mid]) {
+            hi = mid;
+        } else {
+            lo = mid + 1;
+        }
+    }
+    Some(lo)
+}
+
 /// Tamano total declarado en cabecera para BMP/WebP/AVI (0 si no aplica).
 /// BMP: u32le en offset 2. WebP/AVI (RIFF): u32le en offset 4 + 8.
 fn declared_size(buf: &[u8]) -> usize {
+    // JXL puro (FF0A): sin longitud en claro; el fin exacto sale
+    // decodificando (jxl-oxide, acotado). Solo con ese prefijo.
+    // (En exact_completion no basta: la busqueda general recorta
+    // antes de cerrar, medido prefijo 16384B en vez de exacto.)
+    if buf.len() >= 12 && buf.starts_with(b"\xff\x0a") {
+        if let Some(total) = jxl_raw_total_size(buf) {
+            return total;
+        }
+        return 0;
+    }
     if buf.len() >= 6 && buf.starts_with(b"BM") {
         let n = u32::from_le_bytes([buf[2], buf[3], buf[4], buf[5]]) as usize;
         if n >= 54 && n <= (1 << 31) {

@@ -3677,3 +3677,12 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - score_asf_candidate: el segundo asf_status es sobre el
   prefijo y solo sin avance tras el corte; su fin bueno no
   se deduce del primero (trial). Banco verde sin cambio.
+- JXL puro (FF0A) cerrado en el carver: firma jxlraw en
+  Declared + total por decodificacion acotada con
+  jxl-oxide (Rust puro, sin libjxl): minimo prefijo que
+  renderiza por biseccion, verificado 18771 exacto aislado
+  y real11 3/3. En declared_size porque exact_completion
+  solo recortaba (16384B medido); coste: fragmentado
+  sintetico ~101s por bisecciones por candidato (real11
+  ~127s en su corpus, aceptado frente a no-exacto).
+  Contenedor JXL intacto. Banco verde.
