@@ -3292,3 +3292,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - Perfil tras runs cacheados: TIFF Fase A 523ms->95ms en
   real2; el resto queda repartido (scan por pares + varias
   familias) sin hot spot unico nuevo. Ratios en esta pasada.
+- Escaneo por primer byte probado y revertido: iguala en
+  real2/real9 (~0,75s) pero empeora la imagen vacia de
+  256MB (1,5s->1,9s: cada byte distinto recorre los ceros).
+  Se mantiene el barrido por pares (b0,b1), mejor en vacio
+  y equivalente en densos. Banco verde.
