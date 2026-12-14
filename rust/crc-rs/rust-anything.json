@@ -1,0 +1,48 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/crc.c",
+  "language": "c",
+  "kind": "c-abi",
+  "crate_name": "crc-rs",
+  "exports": [
+    {
+      "name": "get_crc32",
+      "file": "src/crc.c",
+      "line": 88,
+      "params": [
+        {
+          "name": "buf",
+          "ts_type": "bytes",
+          "optional": false,
+          "rest": false,
+          "native_type": "const void*"
+        },
+        {
+          "name": "len",
+          "ts_type": "len:0",
+          "optional": false,
+          "rest": false,
+          "native_type": "const unsigned int"
+        },
+        {
+          "name": "seed",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "const uint32_t"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "unsigned int",
+      "prototype": "unsigned int get_crc32(const void*buf, const unsigned int len, const uint32_t seed)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "scaffold"
+}

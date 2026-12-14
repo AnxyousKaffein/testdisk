@@ -1,0 +1,47 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/fat_cluster.c",
+  "language": "c",
+  "kind": "c-abi",
+  "crate_name": "fat-cluster-rs",
+  "exports": [
+    {
+      "name": "no_of_cluster2part_type",
+      "file": "src/fat_cluster.c",
+      "line": 204,
+      "params": [
+        {
+          "name": "no_of_cluster",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "const unsigned long int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "upart_type_t no_of_cluster2part_type(const unsigned long int no_of_cluster)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "find_sectors_per_cluster",
+      "file": "src/fat_cluster.c",
+      "line": 45,
+      "reason": "passes a pointer (`disk_t*`): ownership must be designed"
+    },
+    {
+      "name": "find_sectors_per_cluster_aux",
+      "file": "src/fat_cluster.c",
+      "line": 102,
+      "reason": "passes a pointer (`const sector_cluster_t*`): ownership must be designed"
+    }
+  ],
+  "end_state": "scaffold"
+}

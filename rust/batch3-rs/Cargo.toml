@@ -1,0 +1,26 @@
+[package]
+name = "batch3-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+description = "Rust port of signature-only carver hints with small header checks: `src/file_ado.c`, `src/file_all.c`, `src/file_atd.c`, `src/file_bdm.c`, hand-written C ABI frontier for verification"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[features]
+# Export only the `rust_anything_` names, to link beside the original C code.
+shadow = []
+
+[dependencies]
+
+[profile.release]
+lto = true
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[lints.rust]
+unused_lifetimes = "warn"
+trivial_numeric_casts = "warn"

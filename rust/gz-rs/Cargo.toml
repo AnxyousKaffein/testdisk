@@ -1,0 +1,28 @@
+[package]
+name = "gz-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+description = "Rust port of `src/file_gz.c` (compiled no-zlib variant: gzip header + rename), hand-written C ABI frontier for verification"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[features]
+# Export only the `rust_anything_` names, to link beside the original C code.
+shadow = []
+# Enable the zlib-inflating variant (needs libz at link time; the repo build has HAVE_LIBZ off).
+zlib = []
+
+[dependencies]
+
+[profile.release]
+lto = true
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[lints.rust]
+unused_lifetimes = "warn"
+trivial_numeric_casts = "warn"

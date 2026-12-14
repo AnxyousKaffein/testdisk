@@ -1,0 +1,41 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/next.c",
+  "language": "c",
+  "kind": "c-abi",
+  "crate_name": "next-rs",
+  "exports": [
+    {
+      "name": "search_location_update",
+      "file": "src/next.c",
+      "line": 215,
+      "params": [
+        {
+          "name": "location",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "const uint64_t"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "uint64_t",
+      "prototype": "uint64_t search_location_update(const uint64_t location)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "search_location_init",
+      "file": "src/next.c",
+      "line": 112,
+      "reason": "passes a pointer (`const disk_t*`): ownership must be designed"
+    }
+  ],
+  "end_state": "scaffold"
+}

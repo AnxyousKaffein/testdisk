@@ -1,0 +1,221 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/common.c",
+  "language": "c",
+  "kind": "c-abi",
+  "crate_name": "common-rs",
+  "exports": [
+    {
+      "name": "check_command",
+      "file": "src/common.c",
+      "line": 453,
+      "params": [
+        {
+          "name": "current_cmd",
+          "ts_type": "outptr:1",
+          "optional": false,
+          "rest": false,
+          "native_type": "char**"
+        },
+        {
+          "name": "cmd",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "const char*"
+        },
+        {
+          "name": "n",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "const size_t"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "int check_command(char **current_cmd, const char *cmd, const size_t n)"
+    },
+    {
+      "name": "log_set_levels",
+      "file": "src/log.c",
+      "line": 63,
+      "params": [
+        {
+          "name": "levels",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "const unsigned int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "unsigned int",
+      "prototype": "unsigned int log_set_levels(const unsigned int levels)"
+    },
+    {
+      "name": "log_flush",
+      "file": "src/log.c",
+      "line": 165,
+      "params": [],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "int log_flush(void)"
+    },
+    {
+      "name": "log_close",
+      "file": "src/log.c",
+      "line": 202,
+      "params": [],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "int log_close(void)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "MALLOC",
+      "file": "src/common.c",
+      "line": 61,
+      "reason": "returns a pointer (`void*`): who frees it must be designed"
+    },
+    {
+      "name": "snprintf",
+      "file": "src/common.c",
+      "line": 109,
+      "reason": "is variadic"
+    },
+    {
+      "name": "vsnprintf",
+      "file": "src/common.c",
+      "line": 121,
+      "reason": "uses `va_list`, which is not a C scalar the bridge knows"
+    },
+    {
+      "name": "strncasecmp",
+      "file": "src/common.c",
+      "line": 145,
+      "reason": "passes a string (`const char*`) and its length (`len`) as separate parameters"
+    },
+    {
+      "name": "strcasestr",
+      "file": "src/common.c",
+      "line": 160,
+      "reason": "defined inside an `#if`/`#ifdef` block: it may not be compiled into the recorded library"
+    },
+    {
+      "name": "localtime_r",
+      "file": "src/common.c",
+      "line": 186,
+      "reason": "passes a pointer (`const time_t*`): ownership must be designed"
+    },
+    {
+      "name": "set_part_name",
+      "file": "src/common.c",
+      "line": 192,
+      "reason": "passes a pointer (`partition_t*`): ownership must be designed"
+    },
+    {
+      "name": "set_part_name_chomp",
+      "file": "src/common.c",
+      "line": 209,
+      "reason": "passes a pointer (`partition_t*`): ownership must be designed"
+    },
+    {
+      "name": "strip_dup",
+      "file": "src/common.c",
+      "line": 234,
+      "reason": "writes to a buffer (`char*`) whose size is not a parameter"
+    },
+    {
+      "name": "date_dos2unix",
+      "file": "src/common.c",
+      "line": 367,
+      "reason": "uses `time_t`, which is not a C scalar the bridge knows"
+    },
+    {
+      "name": "set_secwest",
+      "file": "src/common.c",
+      "line": 401,
+      "reason": "takes nothing and reads the clock or randomness (`time`): one recorded case is one moment"
+    },
+    {
+      "name": "td_ntfs2utc",
+      "file": "src/common.c",
+      "line": 446,
+      "reason": "uses `time_t`, which is not a C scalar the bridge knows"
+    },
+    {
+      "name": "skip_comma_in_command",
+      "file": "src/common.c",
+      "line": 466,
+      "reason": "passes a pointer to a pointer (`char**`) with no `char *` parameter it could point into"
+    },
+    {
+      "name": "get_int_from_command",
+      "file": "src/common.c",
+      "line": 480,
+      "reason": "passes a pointer to a pointer (`char**`) with no `char *` parameter it could point into"
+    },
+    {
+      "name": "log_set_json_handler",
+      "file": "src/log.c",
+      "line": 70,
+      "reason": "takes a function pointer"
+    },
+    {
+      "name": "log_open",
+      "file": "src/log.c",
+      "line": 81,
+      "reason": "prints (`fprintf`): the recording only compares return values, not output"
+    },
+    {
+      "name": "log_open_default",
+      "file": "src/log.c",
+      "line": 111,
+      "reason": "reads the environment (`getenv`): the recording would hold this machine's value"
+    },
+    {
+      "name": "log_redirect",
+      "file": "src/log.c",
+      "line": 218,
+      "reason": "is variadic"
+    },
+    {
+      "name": "log_redirect_nojson",
+      "file": "src/log.c",
+      "line": 247,
+      "reason": "is variadic"
+    },
+    {
+      "name": "dump_log",
+      "file": "src/log.c",
+      "line": 271,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "name": "dump2_log",
+      "file": "src/log.c",
+      "line": 332,
+      "reason": "passes a pointer (`const void*`) with no length parameter after it"
+    }
+  ]
+}

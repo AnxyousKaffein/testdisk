@@ -1,0 +1,6 @@
+**/target/
+*.a
+*.rlib
+*.so
+core
+.rust-anything/

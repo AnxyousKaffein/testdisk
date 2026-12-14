@@ -1,0 +1,30 @@
+[package]
+name = "banner-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+description = "Rust port of `src/suspend_no.c`, `src/tbanner.c` and `src/pbanner.c` (libjpeg suspend no-op + ncurses banners), hand-written C ABI frontier for verification"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[features]
+# Export only the `rust_anything_` names, to link beside the original C code.
+shadow = []
+# Enable the four ncurses banner functions (the C ones are `#ifdef HAVE_NCURSES`).
+ncurses = []
+# Banner text variant: PhotoRec (with trailing `\n`) instead of TestDisk.
+photorec = []
+
+[dependencies]
+
+[profile.release]
+lto = true
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[lints.rust]
+unused_lifetimes = "warn"
+trivial_numeric_casts = "warn"

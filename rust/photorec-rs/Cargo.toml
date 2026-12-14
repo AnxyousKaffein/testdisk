@@ -1,0 +1,13 @@
+[package]
+name = "photorec-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Carver de archivos estilo PhotoRec en Rust puro: firmas extraidas de file_*.c, defragmentacion por validacion de estructura (JPEG/PNG/MP4), escaneo paralelo SIMD"
+
+[dependencies]
+memchr = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
