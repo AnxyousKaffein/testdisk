@@ -4236,7 +4236,14 @@ fn end_found(buf: &[u8], fam: Fam) -> bool {
         Fam::Tiff => tiff_end(buf).is_some(),
         Fam::Ebml => ebml_end(buf).is_some(),
         Fam::Flv => flv_end(buf).map(|e| e >= buf.len().saturating_sub(0)).unwrap_or(false),
-        Fam::Mpeg => mpeg_end(buf).is_some() && mpeg_end(buf).unwrap_or(0) >= buf.len().saturating_sub(188),
+        Fam::Mpeg => {
+            // Un solo mpeg_end por llamada (antes dos recorridos
+            // identicos en la misma condicion).
+            match mpeg_end(buf) {
+                Some(e) => e >= buf.len().saturating_sub(188),
+                None => false,
+            }
+        }
         Fam::Asf => asf_end(buf).is_some(),
         Fam::Generic => false,
     }

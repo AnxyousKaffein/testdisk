@@ -3452,3 +3452,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   pegado (el historial reutiliza now/before en vez de
   decodificar buf y su prefijo otra vez). Mismos retornos;
   real1/real2 exactos. Banco verde.
+- end_found MPEG: un solo mpeg_end por llamada (antes dos
+  recorridos identicos en la misma condicion). Misma
+  semantica; real3 exacto. Banco verde.
