@@ -3476,3 +3476,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   completo (como mp4_last_complete_end) a la vez, en vez de
   dos recorridos mas. Mismo cierre (resto todo-cero);
   real1/real2 exactos. Banco verde.
+- exact_accept MP4: trim_zero_pad y last_complete_end no
+  son intercambiables (difieren ante atomo tamano 0), asi
+  que ambos recorridos se quedan en cortocircuito. Banco
+  verde sin cambio de codigo.
