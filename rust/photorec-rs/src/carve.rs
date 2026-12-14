@@ -214,10 +214,9 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
     csr_start.push(csr_flat.len());
     // Presencia por primer byte: 137 de 256 bytes no inician ninguna
     // firma (extraida o manual). El bucle por posicion salta esos
-    // bytes sin tocar CSR; al reanudar tras un tramo asi retrocede
-    // max_len-1 para no perder inicios que crucen el borde (la
-    // firma ancla en su primer byte, asi que un inicio dentro del
-    // tramo implicaria un primer byte con firma: imposible).
+    // bytes sin tocar CSR y reanuda EN el primer byte con firma
+    // (ningun inicio valido ancla dentro del tramo saltado); el
+    // solape max_len-1 solo se aplica al final del slice.
     let max_len = sigs.iter().map(|s| s.bytes.len()).max().unwrap_or(0).max(1);
     let mut first_present = [false; 256];
     for sig in sigs.iter() {
