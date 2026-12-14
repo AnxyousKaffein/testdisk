@@ -3400,3 +3400,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   reutilizable sin cambiar validate_prefix (devuelve
   (ok,closed), no (v,nm)); tiempos en varianza alta entre
   pasadas. Sin equivalencia medida no se toca. Banco verde.
+- ASF en validate_new_family: un solo asf_status por
+  pegado (antes asf_end + asf_status, dos recorridos);
+  cierre = !nm con v en rango y v>hdr, identico a asf_end,
+  y (v>0||nm) en curso incl. cabecera incompleta (v=0,nm).
+  real4/real2 exactos. Banco verde.

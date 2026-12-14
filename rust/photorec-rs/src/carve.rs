@@ -6958,27 +6958,27 @@ fn validate_new_family(buf: &[u8], fam: Fam) -> (bool, bool) {
             None => (false, false),
         },
         Fam::Asf => {
-            if let Some(e) = asf_end(buf) {
-                // Cierre real alcanzado: cerrado aunque tras el fin
-                // logico haya ceros de cluster o basura pegada de mas
-                // (antes: e >= len-4 exigia fin en el borde del buffer
-                // y Fase 1 pegaba hasta el fin de la imagen).
-                let _ = e;
-                (true, true)
-            } else {
-                let (v, nm) = asf_status(buf);
-                // Cerrado tambien si el parseo consumio el stream
-                // completo sin ruptura (!nm) aunque tras el fin
-                // logico haya basura fisica pegada de mas: sin esto,
-                // Fase 1 pegaba hasta el fin de la imagen (4001
-                // clusters medidos en real4) en vez de cerrar en el
-                // objeto Index. El recorte a `v` lo hace recover_one.
-                // Exigir objeto top-level tras el Header (Data): un
-                // buffer corto con cola de ceros da (!nm, hdr_sz) y
-                // cerraba en el Header (589B en real4).
-                let closed = !nm && v > asf_obj_size(buf, 0).unwrap_or(0);
-                (v > 0 || nm, closed)
+            // Un solo asf_status por pegado (antes asf_end +
+            // asf_status lo recorrían dos veces). Equivalente exacto:
+            // asf_end = (v,nm) con !nm y v>hdr_sz (y v<=len).
+            // Cerrado tambien si el parseo consumio el stream
+            // completo sin ruptura (!nm) aunque tras el fin
+            // logico haya basura fisica pegada de mas: sin esto,
+            // Fase 1 pegaba hasta el fin de la imagen (4001
+            // clusters medidos en real4) en vez de cerrar en el
+            // objeto Index. El recorte a `v` lo hace recover_one.
+            // Exigir objeto top-level tras el Header (Data): un
+            // buffer corto con cola de ceros da (!nm, hdr_sz) y
+            // cerraba en el Header (589B en real4).
+            let (v, nm) = asf_status(buf);
+            // Exacto a la version en dos pasos: cierre de asf_end
+            // = !nm con v en rango y v>hdr; si no, (v>0||nm, !nm&&v>hdr).
+            // (v==0 con nm=true es cabecera incompleta: ok sin cierre.)
+            let hdr_sz = asf_obj_size(buf, 0).unwrap_or(0);
+            if v > 0 && v <= buf.len() && !nm && v > hdr_sz {
+                return (true, true);
             }
+            (v > 0 || nm, !nm && v > hdr_sz)
         },
         Fam::Mpeg => {
             // TS en curso: no pagar mpeg_end+mpeg_ts_status O(n) por
