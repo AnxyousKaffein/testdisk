@@ -3249,3 +3249,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - Perfil final tras las sondas por familia: ratios medidos
   en esta pasada; el resto es busqueda general acotada que
   el escaneo simple del sistema no hace. Banco verde.
+- Alcance declarado (reconfirmado): el cierre 511/511 es
+  para el config.h Linux de este arbol (sin ncurses, sin
+  libext2fs, sin libewf, sin zlib de enlace). Las ramas de
+  esas dependencias y de otras plataformas se verificaron
+  vacias/fuera de build ahi; portarlas exigiria otro target
+  y librerias que este arbol no compila. Banco verde.
