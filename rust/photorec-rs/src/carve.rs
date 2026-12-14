@@ -3832,31 +3832,31 @@ fn flv_status(buf: &[u8]) -> (usize, bool) {
 }
 
 fn score_flv_candidate(trial: &[u8], cut: usize, cl: usize) -> usize {
-    match flv_end(trial) {
-        Some(e) if e > cut => {
-            // FLV no tiene tamano total: e es el ultimo tag completo.
-            // Senyal plena si llega al final del trial pegado.
-            if e >= trial.len() { usize::MAX } else { (e - cut).min(cl) }
-        }
-        _ => {
-            // Tag en curso que excede el trial: payload plausible
-            // (necesita mas datos, sin basura) si el fin del ultimo tag
-            // completo es el MISMO que en el prefijo (el corte cae
-            // dentro del mismo tag: `v` nunca alcanza `cut` en ese
-            // caso). Sin esta senal ningun candidato en el salto
-            // 401->402 puntuaba y el FLV quedaba en el primer tag
-            // script (212B, medido en real2). La discriminacion fuerte
-            // llega al cerrar el tag (PrevTagSize); aqui manda el
-            // desempate por distancia al corte (el run correcto es el
-            // primero tras el hueco).
-            let (v, needs_more) = flv_status(trial);
-            let (vp, _) = flv_status(&trial[..cut.min(trial.len())]);
-            if needs_more && v == vp {
-                (trial.len() - cut).min(cl)
-            } else {
-                0
-            }
-        }
+    // Un solo flv_status(trial): su fin bueno es el mismo `e` que
+    // flv_end devolveria (ultimo tag completo >9), y needs_more
+    // distingue el tag en curso del resto de casos sin avance.
+    let (v, needs_more) = flv_status(trial);
+    if v > 9 && v > cut {
+        // FLV no tiene tamano total: v es el ultimo tag completo.
+        // Senyal plena si llega al final del trial pegado.
+        if v >= trial.len() { return usize::MAX; }
+        return (v - cut).min(cl);
+    }
+    // Tag en curso que excede el trial: payload plausible
+    // (necesita mas datos, sin basura) si el fin del ultimo tag
+    // completo es el MISMO que en el prefijo (el corte cae
+    // dentro del mismo tag: `v` nunca alcanza `cut` en ese
+    // caso). Sin esta senal ningun candidato en el salto
+    // 401->402 puntuaba y el FLV quedaba en el primer tag
+    // script (212B, medido en real2). La discriminacion fuerte
+    // llega al cerrar el tag (PrevTagSize); aqui manda el
+    // desempate por distancia al corte (el run correcto es el
+    // primero tras el hueco).
+    let (vp, _) = flv_status(&trial[..cut.min(trial.len())]);
+    if needs_more && v == vp {
+        (trial.len() - cut).min(cl)
+    } else {
+        0
     }
 }
 

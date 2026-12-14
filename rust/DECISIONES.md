@@ -3500,3 +3500,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   necesitan (valid_to,needs_more), contrato distinto al
   (ok,closed) de validate_prefix previo. Sin equivalencia
   no se reutilizan. Banco verde.
+- score_flv_candidate: un solo flv_status(trial) (antes
+  flv_end + flv_status, mismo bucle de tags); el fin bueno
+  >9 es el e de flv_end y needs_more distingue el tag en
+  curso. real2/FLV exacto. Banco verde.
