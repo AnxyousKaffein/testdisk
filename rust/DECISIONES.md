@@ -3702,3 +3702,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   fragmentado sintetico seguia ~83s no-exacto). Se mantiene
   el cierre exacto en declared_size (d90fcd70) con su coste
   documentado. Banco verde.
+- Cache de un total JXL por (puntero,longitud) en
+  declared_size: misma biseccion exacta, sin repetirla
+  sobre el mismo buffer en validacion/recorte. Aislado
+  exacto 0,03s; frag sintetico ~101s -> ~46s y real11
+  ~127s -> ~61s medidos. Banco verde.

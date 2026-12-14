@@ -921,7 +921,15 @@ fn cws_inflated_total(data: &[u8], expected_total: usize) -> Option<usize> {
 /// decodifica completo. Biseccion sobre el buffer (log2 ~25
 /// decodificaciones maximo para 512MiB). Solo se llama con buffers
 /// que empiezan FF0A; si el buffer completo no decodifica, None.
-fn jxl_raw_total_size(buf: &[u8]) -> Option<usize> {
+thread_local! {
+    // Último total JXL por (puntero, longitud): declared_size se
+    // paga por candidato/pegado sobre el mismo buffer ensamblado;
+    // reutilizar evita re-bisectar el mismo buffer repetido.
+    static JXL_CACHE: std::cell::RefCell<Option<((usize, usize), Option<usize>)>> =
+        std::cell::RefCell::new(None);
+}
+
+fn jxl_raw_total_size_uncached(buf: &[u8]) -> Option<usize> {
     fn decodes(data: &[u8]) -> bool {
         let mut uninit = jxl_oxide::JxlImage::builder().build_uninit();
         if uninit.feed_bytes(data).is_err() {
@@ -948,6 +956,25 @@ fn jxl_raw_total_size(buf: &[u8]) -> Option<usize> {
         }
     }
     Some(lo)
+}
+
+fn jxl_raw_total_size(buf: &[u8]) -> Option<usize> {
+    let key = (buf.as_ptr() as usize, buf.len());
+    let hit = JXL_CACHE.with(|c| {
+        let c = c.borrow();
+        match c.as_ref() {
+            Some((k, v)) if *k == key => Some(*v),
+            _ => None,
+        }
+    });
+    if let Some(v) = hit {
+        return v;
+    }
+    let v = jxl_raw_total_size_uncached(buf);
+    JXL_CACHE.with(|c| {
+        *c.borrow_mut() = Some((key, v));
+    });
+    v
 }
 
 /// Tamano total declarado en cabecera para BMP/WebP/AVI (0 si no aplica).
