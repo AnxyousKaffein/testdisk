@@ -3487,3 +3487,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - Resto de exact_accept (Declared/GIF/Tiff/ASF/MPEG/EBML):
   una sola llamada de su familia por rama, sin duplicado
   exacto en la misma condicion. Banco verde sin cambio.
+- exact_runs clona el vector base por llamada: son
+  cientos de tramos frente a escaneo/busqueda; cambiar la
+  firma a Rc tocaria dos rutas sin ganancia atribuible
+  medida. Sin cambio. Banco verde.
