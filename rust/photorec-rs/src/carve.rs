@@ -5665,29 +5665,56 @@ fn exact_runs(data: &[u8], cl: usize, used: &HashSet<u64>) -> Vec<ExactRun> {
     // no vacio se filtran los cacheados (recortar tramos que tocan
     // clusters usados) en vez de recalcular la imagen entera
     // (medido en real8: el recompute de Fase C sin cache costaba
-    // ~18s).
-    if used.is_empty() {
-        let key = (data.as_ptr() as usize, data.len(), cl);
+    // ~18s). La cache guarda SIEMPRE los runs base (used vacio);
+    // con used se derivan recortando los tramos base en los
+    // clusters usados, con identica semantica que recalcular:
+    // un tramo base [s,e] tocado por usados se parte en los
+    // subtramos libres contiguos, y los tramos sin tocar quedan.
+    let key = (data.as_ptr() as usize, data.len(), cl);
+    let base: Vec<ExactRun> = {
         let hit = RUNS_CACHE.with(|c| {
-            let mut c = c.borrow_mut();
-            if let Some((k, v)) = c.as_ref() {
-                if *k == key {
-                    return Some(v.clone());
+            let c = c.borrow();
+            match c.as_ref() {
+                Some((k, v)) if *k == key => Some((*v).clone()),
+                _ => None,
+            }
+        });
+        match hit {
+            Some(rc) => (*rc).clone(),
+            None => {
+                let computed = exact_runs_uncached(data, cl, &HashSet::new());
+                let rc = std::rc::Rc::new(computed);
+                RUNS_CACHE.with(|c| {
+                    *c.borrow_mut() = Some((key, rc.clone()));
+                });
+                (*rc).clone()
+            }
+        }
+    };
+    if used.is_empty() {
+        return base;
+    }
+    let mut out: Vec<ExactRun> = Vec::with_capacity(base.len());
+    for r in base.iter() {
+        let mut s = r.start;
+        let mut c = r.start;
+        while c <= r.end {
+            if used.contains(&c) {
+                if s <= c - 1 && s <= r.end {
+                    out.push(ExactRun { start: s, end: c - 1 });
+                }
+                s = c + 1;
+                if s > r.end {
+                    break;
                 }
             }
-            None
-        });
-        if let Some(v) = hit {
-            return (*v).clone();
+            c += 1;
         }
-        let computed = exact_runs_uncached(data, cl, used);
-        let rc = std::rc::Rc::new(computed);
-        RUNS_CACHE.with(|c| {
-            *c.borrow_mut() = Some((key, rc.clone()));
-        });
-        return (*rc).clone();
+        if s <= r.end {
+            out.push(ExactRun { start: s, end: r.end });
+        }
     }
-    exact_runs_uncached(data, cl, used)
+    out
 }
 
 fn exact_runs_uncached(data: &[u8], cl: usize, used: &HashSet<u64>) -> Vec<ExactRun> {

@@ -3284,3 +3284,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   (romperia el Rust puro): queda como oraculo externo de
   verificacion del fin ANS ya medido. Workers por defecto
   (16) son lo mas rapido medido en real2/real9.
+- exact_runs con used no vacio: deriva de los runs base
+  cacheados recortando tramos que tocan clusters usados
+  (misma semantica que recalcular) en vez de recorrer la
+  imagen entera por ranking/recompute. real2 ~1,4s->~0,7s,
+  real8/real9 ~0,7s. Banco completo verde.
