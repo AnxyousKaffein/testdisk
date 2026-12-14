@@ -3409,3 +3409,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   pegado (flv_end es ese mismo fin si >9); mismo
   (ok,closed) que el par anterior. real2/FLV exacto.
   Banco verde.
+- GIF en validate_new_family: gif_parse (sin LZW) y, si no
+  cierra, gif_valid_to son recorridos con semanticas
+  distintas y gif_status (con LZW) endureceria la senal:
+  sin equivalencia exacta no se fusionan. Banco verde.
