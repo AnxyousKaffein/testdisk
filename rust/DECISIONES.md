@@ -3417,3 +3417,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   (sin Segment conocido devuelve None enseguida) y solo si
   no cierra se paga ebml_valid_to una vez. No hay doble
   recorrido completo que fusionar. Banco verde.
+- Declared en validate_new_family: MXF/DV ya cortocircuitan
+  O(1); el resto paga declared_size (cabecera O(1) salvo
+  recorridos con sonda opaca propia). Sin doble recorrido
+  completo nuevo que fusionar. Banco verde.
