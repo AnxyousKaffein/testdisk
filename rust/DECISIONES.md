@@ -3648,3 +3648,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   (163413B; antes 214221B por usar el descomprimido);
   quitar el total sin inflar pegaba 16MB (medido/revertido
   en 182904e1). ZWS/FWS intactos. Banco verde.
+- Oraculo JXL puro re-ejecutado (sonda libjxl por streaming
+  1024B, fuera del arbol): consumed=18771 exacto en real11,
+  truncado -1 sin FULL_IMAGE, +4096B no consumidos. El
+  carver sigue sin emitir JXL puro (0 falsos exactos) y el
+  contenedor JXL exacto; enlazar libjxl romperia el Rust
+  puro, sin decoder ANS en Rust no hay cierre in-carver.
