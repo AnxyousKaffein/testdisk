@@ -7486,13 +7486,23 @@ fn search_from(
                     Some(e) => prev_len * 10 >= e * 9,
                     None => false,
                 };
+                // EBML limpio en curso: un SimpleBlock grande cruzando
+                // el corte da gain==0 legitimo con parseo limpio
+                // (needs_more=true, sin basura). La densidad lo cortaba
+                // a mitad del Cluster unico (medido aislado: WebM
+                // 32768->29308B y VP9 225280->224262B, con historial
+                // [15032,4049,4487,2498,2745] y ultimo gain 0). Si el
+                // parseo sigue necesitando mas sin declarar basura,
+                // no es ruptura por densidad; la basura real la sigue
+                // detectando now_v<=before_v && !needs_more y stall>=3.
+                let ebml_clean_in_progress = fam == Fam::Ebml && now_needs_more;
                 // Densidad en ventana de 2 clusters: un SimpleBlock
                 // grande puede cruzar un cluster con ganancia 0
                 // legitima (correcto), pero dos clusters seguidos con
                 // ganancia casi nula indican ruptura. Se suma la
                 // ganancia actual a la anterior y se compara con
                 // 2x la mediana historica.
-                let density_broken = fam == Fam::Ebml && !ebml_fin_cerca && {
+                let density_broken = fam == Fam::Ebml && !ebml_fin_cerca && !ebml_clean_in_progress && {
                     if jpeg_gain_history.len() >= 3 {
                         let mut hist = jpeg_gain_history.clone();
                         hist.sort_unstable();

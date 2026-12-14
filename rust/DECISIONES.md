@@ -3224,3 +3224,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   Aislados exactos: MXF 288825B, Ogg/Theora 533425B.
   EBML contiguo (WebM/VP9) sigue truncado aislado: pendiente
   separado, sin tocar la densidad EBML ya verificada util.
+- Densidad EBML: no rompe pegados limpios en curso
+  (needs_more=true sin basura): un SimpleBlock grande
+  cruzando el corte da gain==0 legitimo y la densidad
+  cortaba el Cluster unico (WebM 32768->29308B, VP9
+  225280->224262B aislados, medido con traza Fase 1).
+  Aislados y fragmentados exactos. Banco verde.
