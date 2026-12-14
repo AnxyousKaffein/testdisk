@@ -3445,3 +3445,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   candidato (antes dos recorridos identicos solo para
   needs_more en el segundo). Mismos retornos; real3/real9
   exactos. Banco verde.
+- score_asf_candidate: sin duplicado exacto (la primera
+  asf_status es sobre el prefijo solo en la rama todo-ceros;
+  la de trial ya se guarda una vez). Sin cambio. Banco verde.
