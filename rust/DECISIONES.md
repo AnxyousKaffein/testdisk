@@ -3630,3 +3630,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - score_mpeg_candidate: el segundo mpeg_status es sobre
   el prefijo y solo sin avance tras el corte; su fin bueno
   no se deduce del primero (trial). Banco verde sin cambio.
+- score_flv_candidate: el segundo flv_status es sobre el
+  prefijo y solo sin avance tras el corte; su fin bueno no
+  se deduce del primero (trial). Banco verde sin cambio.
