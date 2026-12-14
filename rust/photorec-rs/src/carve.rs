@@ -1243,6 +1243,12 @@ fn mxf_total_size(buf: &[u8]) -> Option<usize> {
         // ningun KLV valido detras, el fin logico es este KLV (el
         // ensamblado completo MXF termina asi: 288825B + cola cero
         // del cluster final). Si hay un KLV valido detras, seguir.
+        // OJO: tras avanzar un KLV, i puede superar buf.len() (KLV
+        // declarado mayor que el buffer): indexar buf[i..] paniqueaba
+        // en el MXF aislado (i=4159 sobre buffer de 4096). Cortar a None.
+        if i > buf.len() {
+            return None;
+        }
         if buf[i..].iter().all(|b| *b == 0) {
             return if n > 0 { Some(i) } else { None };
         }
@@ -1441,6 +1447,12 @@ fn ogg_total_size(buf: &[u8]) -> Option<usize> {
         pages += 1;
         if flags & 0x04 != 0 {
             // EOS: fin exacto si la pagina termina en el borde o queda cola de ceros de cluster.
+            // i puede superar buf.len() si la pagina EOS declara mas
+            // cuerpo del presente: indexar buf[i..] paniqueaba en el
+            // Ogg aislado (i=len+945). Sin fin completo: None.
+            if i > buf.len() {
+                return None;
+            }
             if i == buf.len() || buf[i..].iter().all(|b| *b == 0) {
                 return if pages > 0 { Some(i) } else { None };
             }
@@ -7386,6 +7398,36 @@ fn search_from(
                     // sin sonda barata la generica rompe en cada pegado
                     // (valid_to=0 sin total). Total exacto solo al cerrar.
                     (prev_len, true)
+                } else if fam == Fam::Declared && buf.starts_with(b"OggS") {
+                    // Ogg: avance = ultima pagina completa con sync OggS
+                    // dentro del buffer (sin recorrer paginas por pegado:
+                    // solo la ultima posicion OggS y su fin de pagina
+                    // caben en la senal). Sin avance nuevo es en curso
+                    // (pagina cruzando el corte); con avance sigue.
+                    let mut v = 0usize;
+                    let mut at = 0usize;
+                    while let Some(pos) = buf[at..].windows(4).position(|w| w == b"OggS") {
+                        let s = at + pos;
+                        if s + 27 <= buf.len() {
+                            let seg = buf[s + 26] as usize;
+                            let body = if s + 27 + seg <= buf.len() {
+                                buf[s + 27..s + 27 + seg].iter().map(|b| *b as usize).sum::<usize>()
+                            } else {
+                                usize::MAX
+                            };
+                            let e = s.checked_add(27 + seg + body);
+                            if let Some(e) = e {
+                                if e <= buf.len() && e > v {
+                                    v = e;
+                                }
+                            }
+                        }
+                        at = s + 4;
+                        if at >= buf.len() {
+                            break;
+                        }
+                    }
+                    (v, v < buf.len())
                 } else if fam == Fam::Declared && buf.starts_with(b"gimp xcf ") {
                     // XCF: payload opaco (tiles RLE); sin sonda barata la
                     // generica rompe en cada pegado (sin total aun).

@@ -3218,3 +3218,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   con sync en los frames completados por el pegado. Aislado:
   10800000B exacto (antes 4608000B); real9 fragmentado exacto.
   Banco completo verde.
+- MXF/Ogg aislados: guardas de rango en mxf_total_size y
+  ogg_total_size (indexar buf[i..] con i>len paniqueaba) +
+  sonda de avance Ogg por ultima pagina completa con sync.
+  Aislados exactos: MXF 288825B, Ogg/Theora 533425B.
+  EBML contiguo (WebM/VP9) sigue truncado aislado: pendiente
+  separado, sin tocar la densidad EBML ya verificada util.
