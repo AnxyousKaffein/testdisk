@@ -3382,3 +3382,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   aleatorio empeora 0,44s->8,2s (119 pasadas memchr por
   hueco corto). Se mantiene el salto por chunks de
   presencia de c228ca46. Banco verde.
+- Salto por presencia en una pasada por chunk probado y
+  revertido: conteos/borde identicos, pero sin ganancia
+  medida (vacio ~1,56s igual; denso en varianza). Se
+  mantiene el salto por chunks de c228ca46. Banco verde.
