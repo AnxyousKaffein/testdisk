@@ -3504,3 +3504,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   flv_end + flv_status, mismo bucle de tags); el fin bueno
   >9 es el e de flv_end y needs_more distingue el tag en
   curso. real2/FLV exacto. Banco verde.
+- score_gif_candidate: un solo gif_valid_to (antes
+  gif_parse + gif_valid_to, que re-llamaba a gif_parse);
+  MAX solo con trailer 0x3B en v-1 tras el corte, como
+  antes. real2/GIF exacto. Banco verde.

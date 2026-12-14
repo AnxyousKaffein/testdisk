@@ -2960,16 +2960,22 @@ fn gif_last_good(buf: &[u8]) -> usize {
     }
 }
 fn score_gif_candidate(trial: &[u8], cut: usize, cl: usize) -> usize {
-    match gif_parse(trial) {
-        Some(e) if e > cut => usize::MAX,
-        _ => {
-            let v = gif_valid_to(trial);
-            if v > cut {
-                (v - cut).min(cl)
-            } else {
-                0
-            }
+    // Un solo gif_valid_to (antes gif_parse + gif_valid_to, que a su
+    // vez re-llamaba a gif_parse). Equivalente: gif_valid_to es el
+    // fin de gif_parse si cierra, o el ultimo fin bueno si no.
+    // Cierre tras el corte (trailer pasado cut) = senyal maxima.
+    let v = gif_valid_to(trial);
+    if v > cut {
+        // gif_valid_to devuelve el fin de gif_parse cuando cierra;
+        // ese fin termina en el byte trailer 0x3B en v-1 (tambien lo
+        // devuelve gif_last_good al topar el trailer). MAX solo si
+        // el trailer esta tras el corte, como antes.
+        if trial.get(v - 1) == Some(&0x3B) {
+            return usize::MAX;
         }
+        (v - cut).min(cl)
+    } else {
+        0
     }
 }
 
