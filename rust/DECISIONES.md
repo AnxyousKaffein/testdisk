@@ -3745,3 +3745,10 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   antes del fin del stream. Se mantiene HEAD verde
   (24e22859); el caso severo queda documentado, sin
   regresion en el banco (2-3 frags exactos).
+- Estrés severo (7 fragmentos desordenados, seed 42):
+  timeout combinado por coste JXL por buffer (perfil
+  24145/10930); aislados: JXL/JXLC lentos no-exactos,
+  DV partido/desordenado, HDR/QOI inflados al tope de
+  busqueda (sin senal de frontera en payload opaco),
+  XCF/MXF/PSD cortados. Banco 2-3 frags sigue verde;
+  el severo queda como limite conocido, sin regresion.
