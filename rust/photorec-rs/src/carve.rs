@@ -1772,35 +1772,57 @@ fn xcf_total_size(buf: &[u8]) -> Option<usize> {
     // del fichero (cerraria en falso con 1 cluster: medido en
     // real11 con salidas XCF de 319B marcadas completas).
     let mut best = 0usize;
+    // Si algun objeto referenciado aun no cabe en el buffer, el
+    // maximo parcial NO es el total (medido XCF negro: a 32768B la
+    // capa ya da 31078 pero el canal Selection Mask posterior, aun
+    // sin recorrer, lleva el fin real a 36322). En curso = None.
+    let mut incomplete = false;
     for lo in layers {
         if lo + 12 > buf.len() {
+            incomplete = true;
             continue;
         }
         let mut j = lo + 12;
         if j + 4 > buf.len() {
+            incomplete = true;
             continue;
         }
         let nlen = u32::from_be_bytes([buf[j], buf[j + 1], buf[j + 2], buf[j + 3]]) as usize;
         j += 4 + nlen;
-        let Some(j2) = xcf_props_end(buf, j) else { continue };
+        let Some(j2) = xcf_props_end(buf, j) else { incomplete = true; continue };
         j = j2;
         let hier = ptr(buf, j);
         let mask = ptr(buf, j + psz);
-        best = best.max(xcf_hier_end(buf, hier));
-        best = best.max(xcf_hier_end(buf, mask));
+        let he = xcf_hier_end(buf, hier);
+        let me = xcf_hier_end(buf, mask);
+        if (hier != 0 && he == 0) || (mask != 0 && me == 0) {
+            incomplete = true;
+        }
+        best = best.max(he);
+        best = best.max(me);
     }
     for co in chans {
         if co + 8 > buf.len() {
+            incomplete = true;
             continue;
         }
         let mut j = co + 8;
         if j + 4 > buf.len() {
+            incomplete = true;
             continue;
         }
         let nlen = u32::from_be_bytes([buf[j], buf[j + 1], buf[j + 2], buf[j + 3]]) as usize;
         j += 4 + nlen;
-        let Some(j2) = xcf_props_end(buf, j) else { continue };
-        best = best.max(xcf_hier_end(buf, ptr(buf, j2)));
+        let Some(j2) = xcf_props_end(buf, j) else { incomplete = true; continue };
+        let hp = ptr(buf, j2);
+        let he = xcf_hier_end(buf, hp);
+        if hp != 0 && he == 0 {
+            incomplete = true;
+        }
+        best = best.max(he);
+    }
+    if incomplete {
+        return None;
     }
     if best > 0 && best <= buf.len() && best <= (1usize << 31) {
         Some(best)

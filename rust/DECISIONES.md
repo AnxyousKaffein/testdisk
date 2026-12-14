@@ -3241,3 +3241,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   ahi; fragmentado real11 es exacto con y sin guarda
   (guarda de datos tras el total no cambiaba el aislado,
   retirada). Queda como limitacion de un solo run fisico.
+- xcf_total_size incompleto = en curso (None): si alguna
+  capa/canal referenciado aun no cabe en el buffer, el maximo
+  parcial no es el total (XCF negro: a 32768B la capa daba
+  31078 pero el canal Selection Mask posterior lleva el fin
+  real a 36322). Aislado y fragmentado exactos. Banco verde.
