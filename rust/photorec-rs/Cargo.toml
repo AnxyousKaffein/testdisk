@@ -6,6 +6,7 @@ description = "Carver de archivos estilo PhotoRec en Rust puro: firmas extraidas
 
 [dependencies]
 memchr = "2"
+flate2 = "1"
 
 [profile.release]
 opt-level = 3

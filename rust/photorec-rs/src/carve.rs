@@ -849,6 +849,66 @@ fn declared_header_plausible(buf: &[u8]) -> bool {
     false
 }
 
+/// Total comprimido de un CWS: inflar `data` (zlib desde el offset 8
+/// del fichero) con salida acotada a `expected` (FileLength, que
+/// incluye los 8B de cabecera SWF). Solo si el stream termina limpio
+/// con exactamente `expected - 8` bytes de salida se devuelve
+/// 8 + consumido; en cualquier otro caso None (sin total aun).
+fn cws_inflated_total(data: &[u8], expected_total: usize) -> Option<usize> {
+    use flate2::{Decompress, FlushDecompress, Status};
+    if expected_total < 8 || data.len() < 2 {
+        return None;
+    }
+    let want_out = expected_total - 8;
+    // Cap de salida: nunca mas de lo declarado (evita zip-bomb en
+    // candidatos falsos); el buffer se reutiliza por tandas.
+    let mut decomp = Decompress::new(true);
+    let mut out_buf = vec![0u8; 65536];
+    let mut produced: usize = 0;
+    loop {
+        let before_in = decomp.total_in() as usize;
+        let before_out = decomp.total_out() as usize;
+        // Cupo restante de salida en esta tanda.
+        let room = want_out.saturating_sub(produced).min(out_buf.len());
+        if room == 0 {
+            // Salida completa declarada: solo cerrar si el stream
+            // ya termino limpio sin pedir mas salida.
+            let st = decomp.decompress(&data[before_in..], &mut [], FlushDecompress::Finish);
+            return match st {
+                Ok(Status::StreamEnd) if decomp.total_out() as usize == want_out => {
+                    Some(8usize.saturating_add(decomp.total_in() as usize))
+                }
+                _ => None,
+            };
+        }
+        let st = decomp.decompress(&data[before_in..], &mut out_buf[..room], FlushDecompress::None);
+        match st {
+            Ok(Status::StreamEnd) => {
+                produced = decomp.total_out() as usize;
+                if produced == want_out {
+                    return Some(8usize.saturating_add(decomp.total_in() as usize));
+                }
+                return None;
+            }
+            Ok(Status::Ok) | Ok(Status::BufError) => {
+                produced = decomp.total_out() as usize;
+                if produced > want_out {
+                    return None;
+                }
+                let consumed = decomp.total_in() as usize;
+                if consumed >= data.len() {
+                    // Sin mas entrada y sin fin de stream: incompleto.
+                    return None;
+                }
+                if decomp.total_in() as usize == before_in && decomp.total_out() as usize == before_out {
+                    return None;
+                }
+            }
+            Err(_) => return None,
+        }
+    }
+}
+
 /// Tamano total declarado en cabecera para BMP/WebP/AVI (0 si no aplica).
 /// BMP: u32le en offset 2. WebP/AVI (RIFF): u32le en offset 4 + 8.
 fn declared_size(buf: &[u8]) -> usize {
@@ -983,7 +1043,25 @@ fn declared_size(buf: &[u8]) -> usize {
             }
         }
     }
-    if buf.len() >= 8 && (&buf[0..3] == b"FWS" || &buf[0..3] == b"CWS") {
+    // CWS: el total comprimido sale inflando el stream zlib desde
+    // el offset 8 hasta agotar FileLength (salida esperada). Solo
+    // si el stream termina limpio con exactamente esa salida se
+    // devuelve 8+consumido; si no, sin total (opaco, como antes
+    // de 182904e1 el ensamblado caia a FileLength y recortaba mal,
+    // medido: CWS fragmentado 163413B -> 214221B).
+    if buf.len() >= 8 && &buf[0..3] == b"CWS" {
+        let n = u32::from_le_bytes([buf[4], buf[5], buf[6], buf[7]]) as usize;
+        if n >= 8 && n <= (1 << 31) {
+            if let Some(total) = cws_inflated_total(&buf[8..], n) {
+                return total;
+            }
+            // Sin cierre por inflado aun (buffer incompleto o
+            // corrupto): no devolver FileLength como total.
+            return 0;
+        }
+        return 0;
+    }
+    if buf.len() >= 8 && &buf[0..3] == b"FWS" {
         let n = u32::from_le_bytes([buf[4], buf[5], buf[6], buf[7]]) as usize;
         if n >= 8 && n <= (1 << 31) {
             return n;

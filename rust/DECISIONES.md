@@ -3641,3 +3641,10 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   FileLength descomprimido como cota (fragmentado sigue
   limitado a ese tamano: quitarlo pegaba 16MB, medido y
   revertido). Banco verde.
+- CWS: total comprimido por inflado zlib acotado a
+  FileLength (flate2/miniz_oxide): solo si el stream
+  termina limpio con exactamente la salida declarada se
+  devuelve 8+consumido. Fragmentado sintetico exacto
+  (163413B; antes 214221B por usar el descomprimido);
+  quitar el total sin inflar pegaba 16MB (medido/revertido
+  en 182904e1). ZWS/FWS intactos. Banco verde.
