@@ -3174,3 +3174,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   (TIFF ~550ms en real2 por busqueda con backtracking, resto
   repartido); no se toca la copia de prefijo del ranking por
   riesgo de cambiar el orden de candidatos. Banco verde.
+- Escaneo por pares (b0,b1) en una sola pasada por chunk (tabla
+  CSR 65536 buckets + firmas de 1B aparte): real2 scan
+  750ms->268ms, imagen vacia 256MB 2,3-2,7s->1,6s. Mismos hits
+  (filtro de 2B exacto sobre el ancla). Banco completo verde.

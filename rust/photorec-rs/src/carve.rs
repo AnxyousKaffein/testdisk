@@ -187,6 +187,34 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
     };
     let chunk_bytes = ((data.len() + nworkers - 1) / nworkers).max(1 << 20);
     let max_back = sigs.iter().map(|s| s.offset as usize).max().unwrap_or(0) + 64;
+    // Tabla (b0,b1) -> indices de firma en formato CSR indice plano:
+    // start[b0*256+b1]..start[...+1] sobre `flat`. Construida una vez y
+    // compartida por workers. El bucle hace UNA sola pasada sobre el
+    // chunk: en cada posicion mira el par (b0,b1) y solo compara firmas
+    // del bucket exacto de ese par (la mayoria de buckets estan vacios).
+    // El filtro de 2 bytes no puede perder hits: toda firma de >=2B
+    // contiene su par en el ancla. Firmas de 1B van en `one_byte`.
+    let mut pair_table: Vec<Vec<Vec<usize>>> = vec![vec![Vec::new(); 256]; 256];
+    let mut one_byte: Vec<Vec<usize>> = vec![Vec::new(); 256];
+    for (idx, sig) in sigs.iter().enumerate() {
+        if sig.bytes.len() >= 2 {
+            pair_table[sig.bytes[0] as usize][sig.bytes[1] as usize].push(idx);
+        } else if sig.bytes.len() == 1 {
+            one_byte[sig.bytes[0] as usize].push(idx);
+        }
+    }
+    let mut csr_start: Vec<usize> = Vec::with_capacity(65537);
+    let mut csr_flat: Vec<usize> = Vec::new();
+    for b0 in 0..256usize {
+        for b1 in 0..256usize {
+            csr_start.push(csr_flat.len());
+            csr_flat.extend_from_slice(&pair_table[b0][b1]);
+        }
+    }
+    csr_start.push(csr_flat.len());
+    let csr_start_ref: &[usize] = &csr_start;
+    let csr_flat_ref: &[usize] = &csr_flat;
+    let one_ref: &[Vec<usize>] = &one_byte;
     let mut handles = Vec::new();
     let mut start = 0usize;
     while start < data.len() {
@@ -196,40 +224,60 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
         let base = overlap_start as u64;
         let lo = start;
         let sigs_ref: &'static [Sig] = unsafe { std::mem::transmute(&sigs[..]) };
+        let csr_start: &'static [usize] = unsafe { std::mem::transmute(csr_start_ref) };
+        let csr_flat: &'static [usize] = unsafe { std::mem::transmute(csr_flat_ref) };
+        let one_ref: &'static [Vec<usize>] = unsafe { std::mem::transmute(one_ref) };
         handles.push(std::thread::spawn(move || {
             let mut hits = Vec::new();
-            // Agrupar por primer byte: una sola pasada memchr por byte
-            // distinto en vez de una por firma (~500 firmas -> ~decenas
-            // de pasadas; medido en imagen vacia de 256MB: 6,5s solo de
-            // escaneo repitiendo memchr por firma).
             // Ancla: primer byte DE LA FIRMA. La firma vive en
             // `sig.offset` dentro del archivo, asi que el inicio del
-            // archivo es `pos - offset`.
-            let mut by_first: Vec<Vec<usize>> = vec![Vec::new(); 256];
-            for (idx, sig) in sigs_ref.iter().enumerate() {
-                by_first[sig.bytes[0] as usize].push(idx);
-            }
-            for (first_b, idxs) in by_first.iter().enumerate() {
-                if idxs.is_empty() {
-                    continue;
-                }
-                let first = first_b as u8;
-                let mut from = 0usize;
-                while let Some(pos) = memchr::memchr(first, &slice[from..]) {
-                    let p = from + pos;
-                    for &idx in idxs {
-                        let sig = &sigs_ref[idx];
-                        if p + sig.bytes.len() <= slice.len()
-                            && &slice[p..p + sig.bytes.len()] == sig.bytes.as_slice()
-                        {
-                            let abs = base + p as u64;
-                            let file_start = abs.saturating_sub(sig.offset as u64);
-                            if abs >= lo as u64 {
-                                hits.push(Hit { file_start, sig_idx: idx });
-                            }
+            // archivo es `pos - offset`. Una pasada posicion a
+            // posicion: el bucket por par descarta casi todas sin
+            // comparar firmas; las firmas de 1B se comprueban aparte.
+            let mut p = 0usize;
+            while p + 1 < slice.len() {
+                let key = ((slice[p] as usize) << 8) | slice[p + 1] as usize;
+                let a = csr_start[key];
+                let b = csr_start[key + 1];
+                let mut q = a;
+                while q < b {
+                    let idx = csr_flat[q];
+                    let sig = &sigs_ref[idx];
+                    if p + sig.bytes.len() <= slice.len()
+                        && &slice[p..p + sig.bytes.len()] == sig.bytes.as_slice()
+                    {
+                        let abs = base + p as u64;
+                        let file_start = abs.saturating_sub(sig.offset as u64);
+                        if abs >= lo as u64 {
+                            hits.push(Hit { file_start, sig_idx: idx });
                         }
                     }
-                    from = p + 1;
+                    q += 1;
+                }
+                let ob = &one_ref[slice[p] as usize];
+                for &idx in ob {
+                    let sig = &sigs_ref[idx];
+                    if &slice[p..p + 1] == sig.bytes.as_slice() {
+                        let abs = base + p as u64;
+                        let file_start = abs.saturating_sub(sig.offset as u64);
+                        if abs >= lo as u64 {
+                            hits.push(Hit { file_start, sig_idx: idx });
+                        }
+                    }
+                }
+                p += 1;
+            }
+            // Ultimo byte del slice (sin par): solo firmas de 1B.
+            if p < slice.len() {
+                for &idx in &one_ref[slice[p] as usize] {
+                    let sig = &sigs_ref[idx];
+                    if &slice[p..p + 1] == sig.bytes.as_slice() {
+                        let abs = base + p as u64;
+                        let file_start = abs.saturating_sub(sig.offset as u64);
+                        if abs >= lo as u64 {
+                            hits.push(Hit { file_start, sig_idx: idx });
+                        }
+                    }
                 }
             }
             hits
