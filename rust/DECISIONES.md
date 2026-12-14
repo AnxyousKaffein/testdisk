@@ -3686,3 +3686,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   sintetico ~101s por bisecciones por candidato (real11
   ~127s en su corpus, aceptado frente a no-exacto).
   Contenedor JXL intacto. Banco verde.
+- JXL puro sin biseccion de una pasada: la API publica de
+  jxl-oxide no expone el cursor del codestream tras
+  renderizar (solo offset de frame + TOC sin cola: 110+
+  18639=18749 != 18771 medido). La biseccion acotada se
+  queda como coste del cierre exacto. Banco verde.
