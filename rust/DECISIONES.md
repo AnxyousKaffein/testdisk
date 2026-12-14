@@ -3597,3 +3597,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   responden preguntas distintas (mdat abierto vs cadena
   OpenAtom) sobre el prefijo; fusionarlas exige un recorrido
   conjunto nuevo sin equivalencia probada. Banco verde.
+- Sonda PS en Fase 1: sin senal incremental barata
+  equivalente (el avance depende de packs/PES completos
+  cruzando el corte); acortarla cambiaria la aceptacion.
+  TS ya va incremental. Banco verde sin cambio.
