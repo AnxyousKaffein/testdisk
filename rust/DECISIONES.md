@@ -3377,3 +3377,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   saltado. El solape max_len-1 queda solo al final del
   slice. Vacio 256MB ~2,5-2,9s -> ~1,65s; conteos y borde
   sintetico (3 firmas) identicos. Banco verde.
+- Salto de huecos con memchr multipatron probado y
+  revertido: en vacio no mejora (~1,5s igual) y en denso
+  aleatorio empeora 0,44s->8,2s (119 pasadas memchr por
+  hueco corto). Se mantiene el salto por chunks de
+  presencia de c228ca46. Banco verde.
