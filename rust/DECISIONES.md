@@ -3297,3 +3297,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   256MB (1,5s->1,9s: cada byte distinto recorre los ceros).
   Se mantiene el barrido por pares (b0,b1), mejor en vacio
   y equivalente en densos. Banco verde.
+- Salto de ceros en scan probado y revertido: aceleraba el
+  vacio (256MB -> 0,03s) pero perdia hits reales en el borde
+  (real2 290->285, real9 939->927 firmas; sintetica 00 00 xx
+  en el borde: 0 firmas). El reanudar max_len-1 no bastaba
+  (las firmas con offset>0 anclan antes del inicio). Se
+  mantiene el barrido por pares sin salto. Banco verde.
