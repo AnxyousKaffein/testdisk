@@ -3716,3 +3716,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   repeticiones del mismo buffer; entre pegados distintos
   la biseccion por buffer nuevo es inherente sin cursor
   publico del fin (medido frag sintetico ~49s). Banco verde.
+- Falsos FF0A fuera de Fase A: el escaneo conserva hits
+  jxlraw solo si su ventana inicial inicializa como JXL
+  real (init barato sin render, medido ~0ms). Corpus sin
+  JXL vuelven a 290/939/234 firmas en ~0,6s; JXL puro
+  aislado/real11 exactos. Banco verde.

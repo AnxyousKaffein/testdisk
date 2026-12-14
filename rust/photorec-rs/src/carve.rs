@@ -346,6 +346,27 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
             seen.insert((h.file_start, s.bytes.as_slice(), s.offset))
         });
     }
+    // JXL puro: la firma FF0A de 2B genera decenas de falsos en
+    // datos densos (61 en real2, medido) y cada uno pagaba
+    // decodificacion en Fase A. Filtrar aqui por init barato
+    // (sin render): solo se conserva el hit si la ventana inicial
+    // inicializa como JXL real; los falsos fallan el init.
+    all.retain(|h| {
+        let s = &sigs[h.sig_idx];
+        if s.ext != "jxlraw" {
+            return true;
+        }
+        let st = h.file_start as usize;
+        let end = (st + 4096).min(data.len());
+        if end <= st {
+            return false;
+        }
+        let mut probe = jxl_oxide::JxlImage::builder().build_uninit();
+        if probe.feed_bytes(&data[st..end]).is_err() {
+            return false;
+        }
+        matches!(probe.try_init(), Ok(jxl_oxide::InitializeResult::Initialized(_)))
+    });
     // MPEG: cada pack (PS) es un hit; solo el primer pack del stream
     // es arranque real. Un hit mpg/ts cuyo byte inmediato anterior es
     // payload de un pack/PES anterior (no fin de estructura) es
@@ -930,6 +951,19 @@ thread_local! {
 }
 
 fn jxl_raw_total_size_uncached(buf: &[u8]) -> Option<usize> {
+    // Puerta barata (medida ~0ms): solo cabeceras JXL reales
+    // inicializan; los falsos FF0A de datos (61 en real2) fallan
+    // aqui sin pagar biseccion ni render por candidato.
+    {
+        let mut probe = jxl_oxide::JxlImage::builder().build_uninit();
+        if probe.feed_bytes(buf).is_err() {
+            return None;
+        }
+        match probe.try_init() {
+            Ok(jxl_oxide::InitializeResult::Initialized(_)) => {}
+            _ => return None,
+        }
+    }
     fn decodes(data: &[u8]) -> bool {
         let mut uninit = jxl_oxide::JxlImage::builder().build_uninit();
         if uninit.feed_bytes(data).is_err() {
