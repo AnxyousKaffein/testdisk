@@ -3329,3 +3329,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   5,7s en Fase A; total real3 ~6-9s -> ~0,45s). El cierre
   real (cola cero) sigue confirmandose con el recorrido
   completo una sola vez al llegar al fin. Banco verde.
+- Perfil tras TS barato: sin hot spot unico dominante
+  (scan ~230-310ms + MP4/MPEG repartidos por hit). La ruta
+  MP4 repite recorridos de atomos con semanticas distintas
+  (chain tolera basura tras conocidos; open_mdat no): no
+  se fusionan sin equivalencia. Banco verde.
