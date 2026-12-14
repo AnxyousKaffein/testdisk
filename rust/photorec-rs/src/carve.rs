@@ -7646,6 +7646,10 @@ fn search_from(
                 // prefijo, salvo que el parseo simplemente necesite mas
                 // datos (bloque cruzando la frontera). Un cluster
                 // alienigena produce basura: ruptura en prev_len.
+                // before_v una sola vez por pegado: las ramas Asf/Mpeg
+                // lo comparaban dentro y el gain lo recalculaba fuera
+                // sobre el mismo prefijo inmutable.
+                let before_v = valid_to_of(&buf[..prev_len], fam);
                 let (now_v, now_needs_more) = if fam == Fam::Gif {
                     gif_status(&buf)
                 } else if fam == Fam::Ebml {
@@ -7654,7 +7658,7 @@ fn search_from(
                     flv_status(&buf)
                 } else if fam == Fam::Asf {
                     let (v, nm) = asf_status(&buf);
-                    (v, nm || v == valid_to_of(&buf[..prev_len], fam))
+                    (v, nm || v == before_v)
                 } else if fam == Fam::Mpeg && is_mpeg_ts(&buf) {
                     // TS: señal incremental barata (como en
                     // validate_new_family): el ultimo paquete
@@ -7669,11 +7673,11 @@ fn search_from(
                             (full, true)
                         } else {
                             let (v, nm) = mpeg_status(&buf);
-                            (v, nm || v == valid_to_of(&buf[..prev_len], fam))
+                            (v, nm || v == before_v)
                         }
                     } else {
                         let (v, nm) = mpeg_status(&buf);
-                        (v, nm || v == valid_to_of(&buf[..prev_len], fam))
+                        (v, nm || v == before_v)
                     }
                 } else if fam == Fam::Mpeg {
                     // PES/TS en curso cruzando el corte: sin avance
@@ -7681,7 +7685,7 @@ fn search_from(
                     // como "necesita mas" (como FLV) para no romper
                     // el primer pegado fisico correcto.
                     let (v, nm) = mpeg_status(&buf);
-                    (v, nm || v == valid_to_of(&buf[..prev_len], fam))
+                    (v, nm || v == before_v)
                 } else if fam == Fam::Declared && buf.starts_with(b"\x06\x0e\x2b\x34") {
                     // MXF: igual que QOI, sin recorrer KLVs en Fase 1.
                     (prev_len, true)
@@ -7806,7 +7810,6 @@ fn search_from(
                 } else {
                     (valid_to_of(&buf, fam), false)
                 };
-                let before_v = valid_to_of(&buf[..prev_len], fam);
                 // Densidad (Ebml): un cluster alienigena dentro de un
                 // Cluster "necesita mas datos" pero avanza mucho menos
                 // que el correcto (medido: 1334 vs 2365 bytes/cluster).

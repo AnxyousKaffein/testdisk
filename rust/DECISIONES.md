@@ -3663,3 +3663,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   MPEG-PS repartido sin hot spot unico nuevo; la sonda PS
   tampoco admite senal incremental barata equivalente.
   Banco verde sin cambio de codigo.
+- Sonda Fase 1: before_v una vez por pegado (antes las
+  ramas Asf/Mpeg y el gain lo recalculaban sobre el mismo
+  prefijo inmutable). Mismos retornos; real3/real4 exactos.
+  Banco verde.
