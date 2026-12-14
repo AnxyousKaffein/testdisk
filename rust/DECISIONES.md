@@ -3593,3 +3593,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   candidato; chain_complete (con end>brk) y chain_closed
   se derivan de el. Mismas guardas; real1/real2 exactos.
   Banco verde.
+- Guardas MP4 de ceros en Fase 1: open_mdat y chain_status
+  responden preguntas distintas (mdat abierto vs cadena
+  OpenAtom) sobre el prefijo; fusionarlas exige un recorrido
+  conjunto nuevo sin equivalencia probada. Banco verde.
