@@ -3367,3 +3367,7 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
 - parse_sigs duplicado (scan+recover) medido: vacio
   0B/12B en ~1ms por ejecucion; cachearlo con OnceLock
   ahorraria ~1ms sin cambiar indices. No se toca. Banco verde.
+- Dedups de gemelos (scan y recover): clave prestada
+  (u64,&[u8],u32) sobre la firma en vez de clonar bytes por
+  hit. Misma igualdad, conteos identicos (290/939/76).
+  Banco verde.

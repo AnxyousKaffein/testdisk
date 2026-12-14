@@ -312,10 +312,12 @@ pub fn scan(data: &[u8], workers: usize) -> Vec<Hit> {
     // real4: ASF correcto 1053561B pisado por un recompute con el
     // run PNM). Quedarse con uno solo por (file_start, bytes, offset).
     {
-        let mut seen: std::collections::HashSet<(u64, Vec<u8>, u32)> = std::collections::HashSet::new();
+        // Clave prestada (&[u8] sobre la firma en `sigs`): misma
+        // igualdad que clonar los bytes, sin una alocacion por hit.
+        let mut seen: std::collections::HashSet<(u64, &[u8], u32)> = std::collections::HashSet::new();
         all.retain(|h| {
             let s = &sigs[h.sig_idx];
-            seen.insert((h.file_start, s.bytes.clone(), s.offset))
+            seen.insert((h.file_start, s.bytes.as_slice(), s.offset))
         });
     }
     // MPEG: cada pack (PS) es un hit; solo el primer pack del stream
@@ -5247,11 +5249,12 @@ pub fn recover(data: &[u8], hits: &[Hit], cluster: u64, outdir: &Path) -> usize 
     // en real8: un recompute MXF gemelo = 18,9s inutiles). Quedarse
     // con el primero por (file_start, bytes, offset).
     {
-        let mut seen: HashSet<(u64, Vec<u8>, u32)> = HashSet::new();
+        // Clave prestada (ver scan): misma igualdad sin clonar bytes.
+        let mut seen: HashSet<(u64, &[u8], u32)> = HashSet::new();
         order.retain(|&i| {
             let h = &hits[i];
             let sg = &sigs[h.sig_idx];
-            seen.insert((h.file_start, sg.bytes.clone(), sg.offset))
+            seen.insert((h.file_start, sg.bytes.as_slice(), sg.offset))
         });
     }
     order.sort_by_key(|&i| {
