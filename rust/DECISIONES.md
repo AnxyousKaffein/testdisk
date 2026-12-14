@@ -3338,3 +3338,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   firmas de 1B (extraidas filtran len>=2 no-cero; manuales
   todas >=2B). Conteos de firmas identicos (real2 290,
   real9 939). Banco verde.
+- Presencia por primer byte en scan probada y revertida:
+  conteos identicos (290/939) pero sin ganancia medida en
+  pasadas repetidas (varianza del sistema domina: corpus
+  0,8-1,5s, vacio 2,5-2,9s en ambas variantes). Se mantiene
+  el barrido CSR por posicion. Banco verde.
