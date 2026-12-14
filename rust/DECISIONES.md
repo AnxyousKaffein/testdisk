@@ -3435,3 +3435,9 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   busca IEND sin CRC; fusionarlos endureceria o relajaria
   la senal segun el lado. Sin equivalencia exacta no se
   tocan. Banco verde.
+- Sonda de avance Fase 1 vs validate_prefix: devuelven
+  contratos distintos ((valid_to,needs_more) sobre el
+  buffer pegado + valid_to del prefijo, frente a
+  (ok,closed) previo al pegado); reutilizar uno en otro
+  cambiaria la senal de ruptura. Sin equivalencia medida
+  no se tocan. Banco verde.
