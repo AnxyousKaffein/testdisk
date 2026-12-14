@@ -3671,3 +3671,6 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   distintos y validate_prefix no devuelve el valid_to
   numerico que compara; sin cambiar su contrato no hay
   reutilizacion exacta. Banco verde sin cambio de codigo.
+- score_flv_candidate: el segundo flv_status es sobre el
+  prefijo y solo sin avance tras el corte; su fin bueno no
+  se deduce del primero (trial). Banco verde sin cambio.
