@@ -3192,3 +3192,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   BPG se mantiene por tamano declarado (73B exacto aislado);
   WDP por cierre TIFF compartido (226/262B, strip en 98+128).
   Sin afirmacion de validez visual.
+- Ranking TIFF sin copia: score_candidate_b despacha TIFF a
+  score_tiff_candidate_split sobre (buf, candidato) con lector
+  de dos tramos; misma semantica que copiar trial=buf+cand
+  (copia O(buf) x2 clusters por candidato eliminada).
+  real2 ~1,4-1,5s, real6 ~0,30s, TIFF/DNG exactos, banco verde.

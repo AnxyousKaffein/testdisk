@@ -2239,6 +2239,15 @@ fn score_candidate(data: &[u8], buf: &[u8], base: usize, end: usize, fam: Fam, c
 }
 
 fn score_candidate_b(data: &[u8], buf: &[u8], base: usize, end: usize, fam: Fam, cl: usize, jpeg_base: Option<usize>) -> usize {
+    // TIFF: sin copiar el prefijo por candidato. El score solo lee
+    // (a) la cabecera/IFD en buf (si el corte ya paso el IFD, la
+    // lectura es identica) y (b) si el fin declarado/intersecta el
+    // candidato, la cola en data[base..end]. Copiar O(buf) por
+    // candidato (x2 clusters en ranked_candidates) dominaba el
+    // ranking TIFF de real2 (~550ms/1 hit medido).
+    if fam == Fam::Tiff {
+        return score_tiff_candidate_split(buf, &data[base..end], cl);
+    }
     let mut trial: Vec<u8> = Vec::with_capacity(buf.len() + (end - base));
     trial.extend_from_slice(buf);
     trial.extend_from_slice(&data[base..end]);
@@ -3036,6 +3045,223 @@ fn tiff_end_magic(buf: &[u8], want_magic: u16) -> Option<usize> {
         None
     }
 }
+/// Score TIFF sin copia: `buf` es el prefijo ya pegado (corte en
+/// buf.len()) y `cand` el cluster candidato en la imagen. Lee bytes
+/// logicos via un lector de dos tramos; si una lectura cruza el corte
+/// lee del candidato (fusion exacta = mismo resultado que copiar).
+struct TiffSplit<'a> {
+    buf: &'a [u8],
+    cand: &'a [u8],
+}
+impl<'a> TiffSplit<'a> {
+    fn len(&self) -> usize {
+        self.buf.len() + self.cand.len()
+    }
+    fn byte(&self, o: usize) -> Option<u8> {
+        if o < self.buf.len() {
+            Some(self.buf[o])
+        } else {
+            self.cand.get(o - self.buf.len()).copied()
+        }
+    }
+    fn bytes(&self, o: usize, n: usize) -> Option<[u8; 8]> {
+        let mut out = [0u8; 8];
+        for i in 0..n {
+            out[i] = self.byte(o + i)?;
+        }
+        Some(out)
+    }
+    fn starts_with(&self, pat: &[u8]) -> bool {
+        if pat.len() > self.len() {
+            return false;
+        }
+        for (i, &b) in pat.iter().enumerate() {
+            if self.byte(i) != Some(b) {
+                return false;
+            }
+        }
+        true
+    }
+}
+
+fn score_tiff_candidate_split(buf: &[u8], cand: &[u8], cl: usize) -> usize {
+    let t = TiffSplit { buf, cand };
+    let cut = buf.len();
+    let total = t.len();
+    // Barato primero (misma senal que score_tiff_candidate): fin del
+    // primer IFD si esta completo en el buffer logico.
+    let cheap_end = {
+        if total >= 8 && (t.starts_with(b"II") || t.starts_with(b"MM")) {
+            let le = t.starts_with(b"II");
+            let u16v = |o: usize| -> Option<usize> {
+                let s = t.bytes(o, 2)?;
+                Some(if le { u16::from_le_bytes([s[0], s[1]]) } else { u16::from_be_bytes([s[0], s[1]]) } as usize)
+            };
+            let u32v = |o: usize| -> Option<usize> {
+                let s = t.bytes(o, 4)?;
+                Some(if le { u32::from_le_bytes([s[0], s[1], s[2], s[3]]) } else { u32::from_be_bytes([s[0], s[1], s[2], s[3]]) } as usize)
+            };
+            if u16v(2) == Some(42) {
+                if let (Some(ifd), Some(n)) = (u32v(4), u16v(2).and_then(|_| u16v(u32v(4)?))) {
+                    let end = ifd + 2 + n * 12 + 4;
+                    if end <= total { end } else { 8 }
+                } else {
+                    8
+                }
+            } else {
+                8
+            }
+        } else {
+            0
+        }
+    };
+    if cheap_end <= 8 {
+        return score_tiff_no_end_split(buf, cand, cl);
+    }
+    match tiff_end_split(&t) {
+        Some(e) => {
+            if e > cut {
+                usize::MAX
+            } else {
+                0
+            }
+        }
+        None => score_tiff_no_end_split(buf, cand, cl),
+    }
+}
+
+fn score_tiff_no_end_split(buf: &[u8], cand: &[u8], cl: usize) -> usize {
+    // Misma senal que score_tiff_no_end sobre trial=buf+cand, cut=buf.len().
+    if buf.len() >= 8 && (buf.starts_with(b"II") || buf.starts_with(b"MM")) {
+        if !cand.is_empty() && cand.iter().all(|b| *b == 0) {
+            0
+        } else if buf.len() >= 64 && !cand.is_empty() {
+            let bd = if cand.len() >= 3 {
+                bmp_border_diff(buf, &cand[..3])
+            } else {
+                765
+            };
+            let sh = (765usize.saturating_sub(bd.min(765) as usize)) * cl / 765;
+            if sh == 0 { 1 } else { sh.min(cl) }
+        } else {
+            cand.len().min(cl)
+        }
+    } else {
+        0
+    }
+}
+
+/// tiff_end_magic(42) sobre el buffer logico buf+cand, sin copiar.
+fn tiff_end_split(t: &TiffSplit) -> Option<usize> {
+    let total = t.len();
+    if total < 8 {
+        return None;
+    }
+    let le = t.starts_with(b"II");
+    if !le && !t.starts_with(b"MM") {
+        return None;
+    }
+    let u16v = |o: usize| -> Option<u16> {
+        let s = t.bytes(o, 2)?;
+        Some(if le { u16::from_le_bytes([s[0], s[1]]) } else { u16::from_be_bytes([s[0], s[1]]) })
+    };
+    let u32v = |o: usize| -> Option<u32> {
+        let s = t.bytes(o, 4)?;
+        Some(if le { u32::from_le_bytes([s[0], s[1], s[2], s[3]]) } else { u32::from_be_bytes([s[0], s[1], s[2], s[3]]) })
+    };
+    if u16v(2)? != 42 {
+        return None;
+    }
+    let mut ifd = u32v(4)? as usize;
+    let mut best_end: usize = 8;
+    let mut extern_end: usize = 0;
+    let mut hops = 0;
+    while ifd != 0 && hops < 16 {
+        hops += 1;
+        let n = u16v(ifd)? as usize;
+        if n > 512 {
+            return None;
+        }
+        let entries = ifd + 2;
+        let mut strip_off: Vec<u32> = Vec::new();
+        let mut strip_cnt: Vec<u32> = Vec::new();
+        for k in 0..n {
+            let e = entries + k * 12;
+            let tag = u16v(e)?;
+            let typ = u16v(e + 2)?;
+            let count = u32v(e + 4)?;
+            let val_off = e + 8;
+            let mut vals = |extern_end: &mut usize| -> Vec<u32> {
+                let esz = match typ {
+                    1 | 2 | 6 | 7 => 1,
+                    3 | 8 => 2,
+                    4 | 9 | 11 => 4,
+                    5 | 10 | 12 => 8,
+                    _ => 4,
+                };
+                let total_v = (count as usize) * esz;
+                let base = if total_v <= 4 {
+                    val_off
+                } else {
+                    match u32v(val_off) {
+                        Some(v) => v as usize,
+                        None => return Vec::new(),
+                    }
+                };
+                if total_v > 4 {
+                    let tend = base + total_v;
+                    if tend <= total && tend > *extern_end {
+                        *extern_end = tend;
+                    }
+                }
+                let mut out = Vec::new();
+                let count = (count as usize).min(total / esz.max(1) + 1);
+                for tt in 0..count {
+                    let o = base + tt * esz;
+                    let v = if esz == 2 {
+                        u16v(o).map(|x| x as u32)
+                    } else {
+                        u32v(o)
+                    };
+                    if let Some(v) = v {
+                        out.push(v);
+                    }
+                }
+                out
+            };
+            match tag {
+                273 => strip_off = vals(&mut extern_end),
+                279 => strip_cnt = vals(&mut extern_end),
+                324 => strip_off = vals(&mut extern_end),
+                325 => strip_cnt = vals(&mut extern_end),
+                _ => {
+                    let _ = vals(&mut extern_end);
+                }
+            }
+        }
+        let have_strips = !strip_off.is_empty();
+        let mut any_strip_fits = false;
+        for (o, c) in strip_off.iter().zip(strip_cnt.iter()) {
+            let e = (*o as usize).saturating_add(*c as usize);
+            if e > best_end && e <= total {
+                best_end = e;
+                any_strip_fits = true;
+            }
+        }
+        if have_strips && !any_strip_fits {
+            return None;
+        }
+        let next_off = entries + n * 12;
+        ifd = u32v(next_off)? as usize;
+        best_end = best_end.max(next_off + 4).max(extern_end);
+    }
+    if best_end > 8 && best_end <= total {
+        Some(best_end)
+    } else {
+        None
+    }
+}
+
 fn score_tiff_candidate(trial: &[u8], cut: usize, cl: usize) -> usize {
     // Barato primero (como en validate): sin IFD completo no hay
     // cierre posible y tiff_end O(buf) por candidato dominaba la
