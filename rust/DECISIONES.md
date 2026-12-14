@@ -3707,3 +3707,8 @@ Quedan 508 unidades del plan; el procedimiento por unidad es el de ADR-002.
   sobre el mismo buffer en validacion/recorte. Aislado
   exacto 0,03s; frag sintetico ~101s -> ~46s y real11
   ~127s -> ~61s medidos. Banco verde.
+- Cache JXL por huella CRC probada y revertida: el CRC
+  por llamada sobre buffers grandes duplicaba el coste y
+  real11 hacia timeout en el scorer (300s, medido). Se
+  mantiene la clave por (puntero,longitud) de b47f02c7.
+  Banco verde.
